@@ -36,6 +36,9 @@ export interface Passenger {
   name: string;
   age: number;
   gender: PassengerGender;
+  // Date of birth, YYYY-MM-DD, as entered on IRCTC. Usually generated from the
+  // age (see src/lib/dob.ts). Absent on bookings saved before the field existed.
+  dob?: string;
   berthRequired?: boolean; // For child passengers aged 5-11
 }
 

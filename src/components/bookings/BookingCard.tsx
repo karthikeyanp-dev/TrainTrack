@@ -42,6 +42,7 @@ import {
 } from "@/components/ui/accordion";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
+import { parseStoredDob, toDobInput } from "@/lib/dob";
 import { BookingRequirementsSheet } from "./BookingRequirementsSheet";
 import { BookingRecordForm } from "./BookingRecordForm";
 import { StatusReasonDialog } from "./StatusReasonDialog";
@@ -791,39 +792,52 @@ ${booking.remarks ? `Remarks: ${booking.remarks}` : ''}${preparedAccountsText}
                     : `PASSENGERS (${booking.passengers.length})`}
                 </div>
               </div>
-              <div className="space-y-0.5 text-xs sm:text-sm font-semibold pl-7 pt-1">
+              <div className="space-y-2 text-xs sm:text-sm font-semibold pl-7 pt-1">
                     {[...booking.passengers].sort((a, b) => a.name.localeCompare(b.name)).map((passenger, index) => {
                       const isChild = passenger.age >= 5 && passenger.age <= 11;
                       // Only mark individual passengers while part of the ticket is still
                       // valid; a fully cancelled booking already says so in its status.
                       const isCancelled = partiallyCancelled && isPassengerCancelled(booking, passenger, cancelledPids);
+                      const dob = parseStoredDob(passenger.dob);
                       return (
-                        <div key={index} className={cn("flex items-center gap-1.5 flex-wrap", isCancelled && "opacity-70")}>
+                        <div key={index} className={cn("flex items-baseline gap-1.5", isCancelled && "opacity-70")}>
                           <span className="text-muted-foreground font-normal">{index + 1}.</span>
-                          <span className={cn("text-foreground select-all", isCancelled && "line-through")}>{passenger.name}</span>
-                          <span className="text-muted-foreground/40 select-none">•</span>
-                          <span className="text-amber-500 dark:text-amber-400">{passenger.age}</span>
-                          <span className="text-muted-foreground/40 select-none">•</span>
-                          <span className="text-cyan-600 dark:text-cyan-400">{passenger.gender.toUpperCase()}</span>
-                          {isChild && (
-                            passenger.berthRequired ? (
-                              <span className="inline-flex items-center gap-0.5 text-[10px] bg-blue-100 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300 px-1.5 py-0.5 rounded-full font-medium whitespace-nowrap">
-                                <CheckCircle2 className="h-2.5 w-2.5" />
-                                Berth
+                          {/* Wrapped details stay aligned under the name. */}
+                          <div className="flex min-w-0 flex-1 items-center gap-x-1.5 gap-y-0.5 flex-wrap">
+                            <span className={cn("text-foreground select-all", isCancelled && "line-through")}>{passenger.name}</span>
+                            <span className="text-muted-foreground/40 select-none">•</span>
+                            <span className="text-amber-500 dark:text-amber-400">{passenger.age}</span>
+                            <span className="text-muted-foreground/40 select-none">•</span>
+                            <span className="text-cyan-600 dark:text-cyan-400">{passenger.gender.toUpperCase()}</span>
+                            {dob && (
+                              // One click selects the whole date, ready to copy or drag into IRCTC.
+                              <span
+                                className="select-all cursor-text whitespace-nowrap rounded-md border border-slate-300/80 dark:border-slate-700 bg-white/80 dark:bg-slate-900/70 px-1.5 font-mono text-[11px] sm:text-xs text-foreground"
+                                title="Date of birth"
+                              >
+                                {toDobInput(dob)}
                               </span>
-                            ) : (
-                              <span className="inline-flex items-center gap-0.5 text-[10px] bg-red-100 dark:red-900/40 text-red-700 dark:text-red-300 px-1.5 py-0.5 rounded-full font-medium whitespace-nowrap">
-                                <XCircle className="h-2.5 w-2.5" />
-                                No Berth
+                            )}
+                            {isChild && (
+                              passenger.berthRequired ? (
+                                <span className="inline-flex items-center gap-0.5 text-[10px] bg-blue-100 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300 px-1.5 py-0.5 rounded-full font-medium whitespace-nowrap">
+                                  <CheckCircle2 className="h-2.5 w-2.5" />
+                                  Berth
+                                </span>
+                              ) : (
+                                <span className="inline-flex items-center gap-0.5 text-[10px] bg-red-100 dark:red-900/40 text-red-700 dark:text-red-300 px-1.5 py-0.5 rounded-full font-medium whitespace-nowrap">
+                                  <XCircle className="h-2.5 w-2.5" />
+                                  No Berth
+                                </span>
+                              )
+                            )}
+                            {isCancelled && (
+                              <span className="inline-flex items-center gap-0.5 text-[10px] bg-orange-500/15 text-orange-700 dark:text-orange-300 px-1.5 py-0.5 rounded-full font-medium whitespace-nowrap">
+                                <UserX className="h-2.5 w-2.5" />
+                                Cancelled
                               </span>
-                            )
-                          )}
-                          {isCancelled && (
-                            <span className="inline-flex items-center gap-0.5 text-[10px] bg-orange-500/15 text-orange-700 dark:text-orange-300 px-1.5 py-0.5 rounded-full font-medium whitespace-nowrap">
-                              <UserX className="h-2.5 w-2.5" />
-                              Cancelled
-                            </span>
-                          )}
+                            )}
+                          </div>
                         </div>
                       );
                     })}

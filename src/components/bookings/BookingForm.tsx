@@ -24,6 +24,8 @@ import { motion, AnimatePresence } from "framer-motion";
 import { cn } from "@/lib/utils";
 import { format } from "date-fns";
 import { addBooking, updateBookingById } from "@/lib/firestoreClient";
+import { DobInput } from "./DobInput";
+import { generateDobForAge, getAgeFromDob, isValidPassengerAge, parseDobInput, parseStoredDob, toDobInput, toStoredDob } from "@/lib/dob";
 import type { BookingFormData, Passenger, PassengerGender, TrainClass, BookingType } from "@/types/booking";
 import { ALL_TRAIN_CLASSES, ALL_PASSENGER_GENDERS, ALL_BOOKING_TYPES } from "@/types/booking";
 import { useToast } from "@/hooks/use-toast";
@@ -39,6 +41,9 @@ const passengerSchema = z.object({
     z.literal(""),
     z.literal(undefined)
   ]).optional(),
+  // Held as the field text (DD-MM-YYYY); saved as YYYY-MM-DD.
+  dob: z.string().optional()
+    .refine(value => !value || parseDobInput(value) !== null, { message: "Enter a valid date as dd-mm-yyyy." }),
   gender: z.enum(ALL_PASSENGER_GENDERS, { errorMap: () => ({ message: "Gender is required." }) }).optional().or(z.literal(undefined)),
   berthRequired: z.boolean().optional(),
   // Stable passenger id (set once a passenger of the booking has been cancelled).
@@ -65,6 +70,25 @@ const bookingFormSchema = z.object({
 });
 
 type FormValues = z.infer<typeof bookingFormSchema>;
+
+/**
+ * Age and DOB text a saved passenger starts with. A passenger without a DOB gets
+ * one generated from the age. On a copy (a new request) the saved DOB wins and
+ * the age is brought up to date, as a birthday may have passed since.
+ */
+function getInitialAgeAndDob(passenger: Partial<Passenger>, isCopy: boolean): { age: any; dob: string } {
+  const age = passenger.age !== undefined ? String(passenger.age) : undefined;
+  const savedDob = parseStoredDob(passenger.dob);
+  if (savedDob) {
+    const currentAge = getAgeFromDob(savedDob);
+    return {
+      age: isCopy && isValidPassengerAge(currentAge) ? String(currentAge) : age,
+      dob: toDobInput(savedDob),
+    };
+  }
+  const numericAge = Number(age);
+  return { age, dob: isValidPassengerAge(numericAge) ? toDobInput(generateDobForAge(numericAge)) : "" };
+}
 
 interface BookingFormProps {
   initialData?: BookingFormData & { journeyDateObj?: Date; bookingDateObj?: Date; passengers?: Partial<Passenger>[] };
@@ -93,7 +117,7 @@ export function BookingForm({ initialData, bookingId, cancelledPassengerPids = [
           remarks: initialData.remarks || "",
           passengers: initialData.passengers?.map(p => ({
             name: p.name || "",
-            age: p.age !== undefined ? String(p.age) : undefined as any,
+            ...getInitialAgeAndDob(p, !bookingId),
             gender: p.gender,
             berthRequired: p.berthRequired || false,
             ...(p.pid ? { pid: p.pid } : {}),
@@ -107,7 +131,7 @@ export function BookingForm({ initialData, bookingId, cancelledPassengerPids = [
           trainPreference: "",
           upgradePreferred: false,
           remarks: "",
-          passengers: [{ name: "", age: undefined, gender: undefined, berthRequired: false }],
+          passengers: [{ name: "", age: undefined, dob: "", gender: undefined, berthRequired: false }],
         },
   });
 
@@ -124,6 +148,30 @@ export function BookingForm({ initialData, bookingId, cancelledPassengerPids = [
     form.setValue("destination", sourceValue);
   };
 
+  // Typing an age gives a matching date of birth. A date that already matches
+  // (for example the passenger's real one) is kept.
+  const syncDobWithAge = (index: number, ageText: string) => {
+    const age = Number(ageText);
+    const dobField = `passengers.${index}.dob` as const;
+    const currentDob = parseDobInput(form.getValues(dobField) || "");
+    if (currentDob && getAgeFromDob(currentDob) === age) return;
+    form.setValue(dobField, isValidPassengerAge(age) ? toDobInput(generateDobForAge(age)) : "", {
+      shouldDirty: true,
+      shouldValidate: form.formState.isSubmitted,
+    });
+  };
+
+  // Picking or typing a complete date of birth replaces the age.
+  const syncAgeWithDob = (index: number, dobText: string) => {
+    const dob = parseDobInput(dobText);
+    if (!dob) return;
+    // The age field holds text while editing; the schema converts it on submit.
+    form.setValue(`passengers.${index}.age`, String(getAgeFromDob(dob)) as any, {
+      shouldDirty: true,
+      shouldValidate: true,
+    });
+  };
+
   async function onSubmit(values: FormValues) {
     setIsSubmitting(true);
 
@@ -137,13 +185,17 @@ export function BookingForm({ initialData, bookingId, cancelledPassengerPids = [
       classType: values.classType as TrainClass,
       passengers: values.passengers
         .filter(p => p.name && p.age !== undefined && p.age !== "" && p.gender)
-        .map(p => ({
-          name: p.name!,
-          age: Number(p.age!),
-          gender: p.gender!,
-          ...(p.berthRequired && { berthRequired: p.berthRequired }),
-          ...(p.pid && { pid: p.pid }),
-      })) as Passenger[],
+        .map(p => {
+          const dob = p.dob ? parseDobInput(p.dob) : null;
+          return {
+            name: p.name!,
+            age: Number(p.age!),
+            gender: p.gender!,
+            ...(dob && { dob: toStoredDob(dob) }),
+            ...(p.berthRequired && { berthRequired: p.berthRequired }),
+            ...(p.pid && { pid: p.pid }),
+          };
+        }) as Passenger[],
        ...(values.trainPreference && values.trainPreference.trim() !== "" && { trainPreference: values.trainPreference }),
        upgradePreferred: !!values.upgradePreferred,
        ...(values.remarks && values.remarks.trim() !== "" && { remarks: values.remarks }),
@@ -481,12 +533,13 @@ export function BookingForm({ initialData, bookingId, cancelledPassengerPids = [
                   <X className="h-4 w-4" />
                 </Button>
               )}
-              <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-start">
+              {/* Name, then age beside date of birth; one row on wider screens. */}
+              <div className="grid grid-cols-[4.5rem_minmax(0,1fr)] md:grid-cols-[minmax(0,1fr)_5rem_11rem] gap-x-3 gap-y-4 md:gap-x-4 items-start">
                 <FormField
                   control={form.control}
                   name={`passengers.${index}.name`}
                   render={({ field }) => (
-                    <FormItem className="md:col-span-5">
+                    <FormItem className="col-span-2 md:col-span-1">
                       <FormLabel>Passenger Name</FormLabel>
                       <FormControl>
                         <Input placeholder="Full Name" {...field} value={field.value ?? ''} />
@@ -499,21 +552,44 @@ export function BookingForm({ initialData, bookingId, cancelledPassengerPids = [
                   control={form.control}
                   name={`passengers.${index}.age`}
                   render={({ field }) => (
-                    <FormItem className="md:col-span-2">
+                    <FormItem>
                       <FormLabel>Age</FormLabel>
                       <FormControl>
                         <Input
                           type="text"
                           inputMode="numeric"
                           pattern="[0-9]*"
-                          placeholder="e.g., 30"
+                          placeholder="30"
                           {...field}
                           value={field.value ?? ''}
                           onChange={e => {
                             const value = e.target.value;
                             if (value === '' || /^[0-9]*$/.test(value)) {
                                 field.onChange(value);
+                                syncDobWithAge(index, value);
                             }
+                          }}
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name={`passengers.${index}.dob`}
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Date of Birth</FormLabel>
+                      <FormControl>
+                        <DobInput
+                          name={field.name}
+                          ref={field.ref}
+                          onBlur={field.onBlur}
+                          value={field.value ?? ''}
+                          onValueChange={value => {
+                            field.onChange(value);
+                            syncAgeWithDob(index, value);
                           }}
                         />
                       </FormControl>
@@ -525,13 +601,13 @@ export function BookingForm({ initialData, bookingId, cancelledPassengerPids = [
                   control={form.control}
                   name={`passengers.${index}.gender`}
                   render={({ field }) => (
-                    <FormItem className="md:col-span-5">
+                    <FormItem className="col-span-2 md:col-span-3">
                       <FormLabel>Gender</FormLabel>
                       <FormControl>
                         <RadioGroup
                           onValueChange={field.onChange}
                           value={field.value ?? undefined}
-                          className="flex items-center space-x-4 pt-2"
+                          className="flex flex-wrap items-center gap-x-4 gap-y-2 pt-1"
                         >
                           {ALL_PASSENGER_GENDERS.map((gender) => (
                             <FormItem key={gender} className="flex items-center space-x-2 space-y-0">
@@ -593,11 +669,12 @@ export function BookingForm({ initialData, bookingId, cancelledPassengerPids = [
             variant="outline"
             onClick={() => {
               const newIndex = fields.length;
-              append({ name: "", age: "", gender: undefined, berthRequired: false });
+              append({ name: "", age: "", dob: "", gender: undefined, berthRequired: false });
               // Explicitly reset the field to clear any stale state
               setTimeout(() => {
                 form.setValue(`passengers.${newIndex}.name`, "", { shouldValidate: false });
                 form.setValue(`passengers.${newIndex}.age`, "", { shouldValidate: false });
+                form.setValue(`passengers.${newIndex}.dob`, "", { shouldValidate: false });
                 form.setValue(`passengers.${newIndex}.gender`, undefined, { shouldValidate: false });
                 form.setValue(`passengers.${newIndex}.berthRequired`, false, { shouldValidate: false });
               }, 0);
