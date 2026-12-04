@@ -24,6 +24,10 @@ export interface AccountStats {
   lastUsedDate?: string;
 }
 
+export function compareAccountsByOldestLastBooked(a: IrctcAccount, b: IrctcAccount): number {
+  return (a.lastBookedDate || "").localeCompare(b.lastBookedDate || "");
+}
+
 const toDate = (value: unknown): Date | null => {
   if (value instanceof Timestamp) return value.toDate();
   if (typeof value === "string" || typeof value === "number") {

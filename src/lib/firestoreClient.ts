@@ -392,6 +392,13 @@ export async function updateGroupBookingStatus(
   }
 }
 
+function bookingRequirementsUpdate(preparedAccounts: PreparedAccount[]) {
+  return {
+    updatedAt: serverTimestamp(),
+    preparedAccounts: preparedAccounts.length > 0 ? preparedAccounts : deleteField(),
+  };
+}
+
 export async function updateBookingRequirements(
   id: string,
   preparedAccounts: PreparedAccount[]
@@ -402,18 +409,7 @@ export async function updateBookingRequirements(
 
   try {
     const docRef = doc(db, "bookings", id);
-    
-    const updateData: Record<string, any> = {
-      updatedAt: serverTimestamp(),
-    };
-    
-    if (preparedAccounts.length === 0) {
-      updateData.preparedAccounts = deleteField();
-    } else {
-      updateData.preparedAccounts = preparedAccounts;
-    }
-
-    await updateDoc(docRef, updateData);
+    await updateDoc(docRef, bookingRequirementsUpdate(preparedAccounts));
 
     const updatedDocSnap = await getDoc(docRef);
     if (updatedDocSnap.exists()) {
@@ -425,6 +421,31 @@ export async function updateBookingRequirements(
   } catch (error: any) {
     console.error(`[Firestore Error] updateBookingRequirements (${id}):`, error);
     return { success: false, error: describeFirestoreError(error, "Failed to update booking requirements") };
+  }
+}
+
+export async function updateGroupBookingRequirements(
+  bookingIds: string[],
+  preparedAccounts: PreparedAccount[]
+): Promise<{ success: boolean; error?: string }> {
+  if (!db) {
+    return { success: false, error: "Firestore database is not configured" };
+  }
+  if (bookingIds.length === 0) {
+    return { success: false, error: "There are no bookings in this group." };
+  }
+
+  try {
+    const batch = writeBatch(db);
+    const update = bookingRequirementsUpdate(preparedAccounts);
+    for (const id of bookingIds) {
+      batch.update(doc(db, "bookings", id), update);
+    }
+    await batch.commit();
+    return { success: true };
+  } catch (error) {
+    console.error("[Firestore Error] updateGroupBookingRequirements:", error);
+    return { success: false, error: describeFirestoreError(error, "Failed to update group booking requirements") };
   }
 }
 

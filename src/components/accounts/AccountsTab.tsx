@@ -11,7 +11,7 @@ import { Loader2, Trash2, Plus, X, CreditCard, UserCircle, Wallet, Calendar, Tre
 import { motion, AnimatePresence } from "framer-motion";
 import { cn } from "@/lib/utils";
 import type { IrctcAccount } from "@/types/account";
-import { getAccounts, addAccount, deleteAccount, updateAccount, getAccountStats, type AccountStats } from "@/lib/accountsClient";
+import { getAccounts, addAccount, deleteAccount, updateAccount, getAccountStats, compareAccountsByOldestLastBooked, type AccountStats } from "@/lib/accountsClient";
 import type { Handler, HandlerPaymentRecord, HandlerPaymentType } from "@/types/handler";
 import { getHandlers, addHandler, updateHandler, deleteHandler, getHandlerStatsForHandlers, recordHandlerPayment, deleteHandlerPayment, getHandlerPaidOutOfPocket, getHandlerOutstanding, setHandlerPendingAmount, resetAllHandlersBalance, renameHandlerAndMigrateRecords, type HandlerStats } from "@/lib/handlersClient";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -86,12 +86,8 @@ function sortAccounts(
       case "wallet-asc":
         return a.walletAmount - b.walletAmount;
 
-      case "last-booked-asc": {
-        if (!a.lastBookedDate && !b.lastBookedDate) return 0;
-        if (!a.lastBookedDate) return -1;
-        if (!b.lastBookedDate) return 1;
-        return a.lastBookedDate.localeCompare(b.lastBookedDate);
-      }
+      case "last-booked-asc":
+        return compareAccountsByOldestLastBooked(a, b);
 
       case "last-booked-desc": {
         if (!a.lastBookedDate && !b.lastBookedDate) return 0;
