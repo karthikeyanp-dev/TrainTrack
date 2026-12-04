@@ -1,12 +1,13 @@
 import { useMemo, useState } from "react";
-import { Booking } from "@/types/booking";
+import type { Booking, PreparedAccount } from "@/types/booking";
+import { mergeGroupPreparedAccounts } from "@/lib/bookingRequirements";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Layers, Link2Off, CheckCircle2, CreditCard, Loader2, Share2, Check, X, Edit3, UserX } from "lucide-react";
 import { BookingCard } from "./BookingCard";
 import { BookingRequirementsSheet } from "./BookingRequirementsSheet";
-import { ungroupBookings, updateBookingRequirements, saveBookingRecord } from "@/lib/firestoreClient";
+import { ungroupBookings, updateGroupBookingRequirements, saveBookingRecord } from "@/lib/firestoreClient";
 import { useBookingRecordLookup } from "@/hooks/useBookingRecords";
 import { useBookings } from "@/hooks/useBookings";
 import { useToast } from "@/hooks/use-toast";
@@ -68,12 +69,9 @@ export function BookingGroupCard({ groupId, bookings, selectionMode, selectedBoo
   const uniqueSources = Array.from(new Set(bookings.map(b => b.source)));
   const uniqueDestinations = Array.from(new Set(bookings.map(b => b.destination)));
   const classes = Array.from(new Set(bookings.map(b => b.classType)));
+  const visibleAccounts = bookings.find(member => member.preparedAccounts?.length)?.preparedAccounts ?? [];
+  const hasSharedPreparedAccounts = visibleAccounts.length > 0;
   
-  // Check if all bookings have the same prepared accounts (shared)
-  // Logic: Check if *any* booking has prepared accounts. 
-  // Ideally for a group, they should be consistent, but we show if available.
-  const hasSharedPreparedAccounts = bookings.some(b => b.preparedAccounts && b.preparedAccounts.length > 0);
-  const firstBookingWithAccounts = bookings.find(b => b.preparedAccounts && b.preparedAccounts.length > 0) || bookings[0];
   
   // Booked details come from the shared booking-records store, so they update
   // in real time and cost no Firestore reads (this used to query Firestore for
@@ -88,6 +86,7 @@ export function BookingGroupCard({ groupId, bookings, selectionMode, selectedBoo
     () => allBookings.filter(b => b.groupId === groupId),
     [allBookings, groupId]
   );
+  const groupAccounts = useMemo(() => mergeGroupPreparedAccounts(allGroupMembers), [allGroupMembers]);
 
   const groupBookingDetails = useMemo<{
     bookedBy: string;
@@ -260,8 +259,8 @@ export function BookingGroupCard({ groupId, bookings, selectionMode, selectedBoo
     ].filter(Boolean).join("\n");
 
     let preparedAccountsText = "";
-    if (firstBookingWithAccounts.preparedAccounts && firstBookingWithAccounts.preparedAccounts.length > 0) {
-      const accountsDetails = firstBookingWithAccounts.preparedAccounts.map((acc, index) => {
+    if (hasSharedPreparedAccounts) {
+      const accountsDetails = visibleAccounts.map((acc, index) => {
         const handlingInfo = acc.handlingBy ? ` | Handler: ${acc.handlingBy}` : "";
         const walletInfo = acc.walletAmount !== undefined ? ` (₹${acc.walletAmount.toFixed(2)})` : "";
         return `${index + 1}. ${acc.username} | ${acc.password} | Master: ${acc.isMasterAdded ? "✅" : "❌"} | Wallet: ${acc.isWalletLoaded ? "✅" : "❌"}${walletInfo}${handlingInfo}`;
@@ -333,21 +332,8 @@ ${passengerDetailsText}${preferencesText ? `\n---\n${preferencesText}` : ""}${re
   };
 
   // Handle saving prepared accounts for the entire group
-  const handleSaveGroupRequirements = async (preparedAccounts: any[]) => {
-    try {
-      // Update all bookings in the group with the same prepared accounts
-      const promises = bookings.map(booking => 
-        updateBookingRequirements(booking.id, preparedAccounts)
-      );
-      await Promise.all(promises);
-      toast({ title: "Requirements Updated", description: "Shared requirements saved for all bookings in group." });
-      router.refresh();
-      return { success: true };
-    } catch (error) {
-      toast({ title: "Error", description: "Failed to update requirements.", variant: "destructive" });
-      return { success: false, error: "Failed to update" };
-    }
-  };
+  const handleSaveGroupRequirements = (preparedAccounts: PreparedAccount[]) =>
+    updateGroupBookingRequirements(allGroupMembers.map(member => member.id), preparedAccounts);
 
 
   return (
@@ -381,10 +367,10 @@ ${passengerDetailsText}${preferencesText ? `\n---\n${preferencesText}` : ""}${re
             {/* Shared ID(s) entry point: the ID(s) accordion below only renders once accounts are added */}
             {!selectionMode && (
               <BookingRequirementsSheet
-                booking={{ ...firstBookingWithAccounts, id: groupId }}
+                booking={{ ...bookings[0], id: groupId, preparedAccounts: groupAccounts }}
                 iconComponent={CreditCard}
                 isGroupMode={true}
-                groupBookings={bookings}
+                groupBookings={allGroupMembers}
                 onSaveGroup={handleSaveGroupRequirements}
                 className="flex-none aspect-auto h-control-sm w-control-sm p-0 text-primary hover:text-primary"
               />
@@ -456,13 +442,13 @@ ${passengerDetailsText}${preferencesText ? `\n---\n${preferencesText}` : ""}${re
                       <CreditCard className="h-4 w-4 text-purple-600 dark:text-purple-400" />
                       <span className="font-semibold text-foreground">ID(s) for Booking</span>
                       <span className="rounded-sm border border-purple-500/20 bg-purple-500/10 px-2 py-0.5 text-caption font-semibold tabular-nums text-purple-700 dark:text-purple-300">
-                        {firstBookingWithAccounts.preparedAccounts?.length}
+                        {visibleAccounts.length}
                       </span>
                     </div>
                   </AccordionTrigger>
                   <AccordionContent className="pt-1 pb-2.5">
                     <div className="space-y-2">
-                      {firstBookingWithAccounts.preparedAccounts?.map((account, index) => (
+                      {visibleAccounts.map((account, index) => (
                         <div
                           key={index}
                           className="space-y-2 rounded-md border border-border bg-secondary/40 p-2.5 text-caption"
