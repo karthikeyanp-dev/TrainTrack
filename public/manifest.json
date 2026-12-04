@@ -4,8 +4,8 @@
   "description": "Book and manage train tickets efficiently.",
   "start_url": ".",
   "display": "standalone",
-  "background_color": "#F0F4F7",
-  "theme_color": "#64B5F6",
+  "background_color": "#1A1715",
+  "theme_color": "#F5A623",
   "icons": [
     {
       "src": "icons/icon-192x192.png",

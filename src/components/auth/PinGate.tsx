@@ -213,13 +213,13 @@ export function PinGate({ children }: PinGateProps) {
 
   return (
     <div className="fixed inset-0 z-[100] flex items-center justify-center bg-background/95 backdrop-blur-sm p-4">
-      <Card className="w-full max-w-sm shadow-elevation-4">
+      <Card className="w-full max-w-sm rounded-lg border-border-strong shadow-elevation-4">
         <CardHeader className="text-center">
-          <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-primary to-primary/80 shadow-glow-primary">
+          <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-lg bg-primary text-primary-foreground">
             {isSetup ? (
-              <TrainFront className="h-6 w-6 text-primary-foreground" />
+              <TrainFront className="h-6 w-6" />
             ) : (
-              <Lock className="h-6 w-6 text-primary-foreground" />
+              <Lock className="h-6 w-6" />
             )}
           </div>
           <CardTitle>
@@ -240,7 +240,7 @@ export function PinGate({ children }: PinGateProps) {
           >
             {isChange && (
               <div className="space-y-2">
-                <label htmlFor="current-pin" className="text-sm font-medium">
+                <label htmlFor="current-pin" className="text-body-sm font-medium">
                   Current PIN
                 </label>
                 <Input
@@ -259,12 +259,12 @@ export function PinGate({ children }: PinGateProps) {
 
             <div className="space-y-2">
               {!isSetup && !isChange && (
-                <label htmlFor="pin" className="text-sm font-medium">
+                <label htmlFor="pin" className="text-body-sm font-medium">
                   PIN
                 </label>
               )}
               {(isSetup || isChange) && (
-                <label htmlFor="pin" className="text-sm font-medium">
+                <label htmlFor="pin" className="text-body-sm font-medium">
                   {isChange ? "New PIN" : "PIN"}
                 </label>
               )}
@@ -284,7 +284,7 @@ export function PinGate({ children }: PinGateProps) {
 
             {(isSetup || isChange) && (
               <div className="space-y-2">
-                <label htmlFor="confirm-pin" className="text-sm font-medium">
+                <label htmlFor="confirm-pin" className="text-body-sm font-medium">
                   Confirm PIN
                 </label>
                 <Input
@@ -302,7 +302,7 @@ export function PinGate({ children }: PinGateProps) {
             )}
 
             {error && (
-              <p className="text-sm text-destructive text-center">{error}</p>
+              <p className="rounded-md border border-destructive/20 bg-destructive/10 px-3 py-2 text-center text-body-sm text-destructive">{error}</p>
             )}
 
             <Button type="submit" className="w-full" disabled={isSubmitting}>

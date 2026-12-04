@@ -69,9 +69,9 @@ export function RefundsManager() {
   return (
     <div className="space-y-6">
       <div className="flex justify-between items-center gap-3">
-        <h2 className="text-xl font-semibold tracking-tight">Refund Tracking</h2>
-        <div className="text-sm text-muted-foreground">
-          Open: <span className="font-medium text-foreground">{openBookings.length}</span>
+        <h2 className="text-heading-3 tracking-tight text-foreground">Refund Tracking</h2>
+        <div className="text-body-sm text-muted-foreground">
+          Open: <span className="font-medium tabular-nums text-foreground">{openBookings.length}</span>
         </div>
       </div>
 
@@ -81,28 +81,28 @@ export function RefundsManager() {
         <div className="text-center p-12 border border-dashed rounded-lg text-muted-foreground">
           <RefreshCcw className="mx-auto h-8 w-8 mb-4 opacity-50" />
           <p>No pending refunds found.</p>
-          <p className="text-sm mt-1">Cancelled passengers and &quot;Booking Failed (Paid)&quot; bookings appear here until both the IRCTC refund and the customer payback are closed.</p>
+          <p className="text-body-sm mt-1">Cancelled passengers and &quot;Booking Failed (Paid)&quot; bookings appear here until both the IRCTC refund and the customer payback are closed.</p>
         </div>
       ) : (
         <>
           <div className="grid grid-cols-2 gap-3">
-            <div className="rounded-2xl border bg-card p-3 shadow-elevation-1">
-              <div className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
+            <div className="rounded-lg border border-border bg-card p-3 shadow-elevation-1">
+              <div className="flex items-center gap-1.5 text-caption font-medium text-muted-foreground">
                 <Landmark className="h-3.5 w-3.5" />
                 Awaiting from IRCTC
               </div>
-              <div className="mt-1 text-xl font-bold">{formatRupees(totals.awaitingIrctc)}</div>
-              <div className="text-xs text-muted-foreground">
+              <div className="mt-1 text-heading-3 tabular-nums text-foreground">{formatRupees(totals.awaitingIrctc)}</div>
+              <div className="text-caption text-muted-foreground">
                 {totals.awaitingIrctcCount} refund{totals.awaitingIrctcCount === 1 ? "" : "s"}
               </div>
             </div>
-            <div className="rounded-2xl border bg-card p-3 shadow-elevation-1">
-              <div className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
+            <div className="rounded-lg border border-border bg-card p-3 shadow-elevation-1">
+              <div className="flex items-center gap-1.5 text-caption font-medium text-muted-foreground">
                 <Banknote className="h-3.5 w-3.5" />
                 Owed to customers
               </div>
-              <div className="mt-1 text-xl font-bold">{formatRupees(totals.owedToCustomers)}</div>
-              <div className="text-xs text-muted-foreground">
+              <div className="mt-1 text-heading-3 tabular-nums text-foreground">{formatRupees(totals.owedToCustomers)}</div>
+              <div className="text-caption text-muted-foreground">
                 {totals.owedToCustomersCount} payback{totals.owedToCustomersCount === 1 ? "" : "s"}
               </div>
             </div>
@@ -116,10 +116,10 @@ export function RefundsManager() {
                 aria-pressed={filter === option.value}
                 onClick={() => setFilter(option.value)}
                 className={cn(
-                  "rounded-full border px-3 py-1 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                  "h-control-sm min-h-touch sm:min-h-0 rounded-sm border px-3 text-caption font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                   filter === option.value
                     ? "border-primary bg-primary text-primary-foreground"
-                    : "bg-card text-muted-foreground hover:text-foreground"
+                    : "border-border bg-card text-secondary-foreground hover:bg-accent hover:text-accent-foreground"
                 )}
               >
                 {option.label} ({option.count})
@@ -128,7 +128,7 @@ export function RefundsManager() {
           </div>
 
           {visibleBookings.length === 0 ? (
-            <div className="text-center p-8 border border-dashed rounded-lg text-sm text-muted-foreground">
+            <div className="text-center p-8 border border-dashed rounded-lg text-body-sm text-muted-foreground">
               Nothing open in this view.
             </div>
           ) : (
@@ -145,7 +145,7 @@ export function RefundsManager() {
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: index * 0.05 }}
                 >
-                  <AccordionItem value={date} className="border rounded-2xl px-4 bg-card shadow-elevation-1">
+                  <AccordionItem value={date} className="rounded-lg border border-border bg-card px-4 shadow-elevation-1">
                     <AccordionTrigger className="py-4 hover:no-underline">
                       <DateGroupHeading dateString={date} />
                     </AccordionTrigger>

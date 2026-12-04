@@ -31,14 +31,15 @@ function HomePageContent() {
   if (errorAll || errorPending || errorDates) {
     return (
       <AppShell showAddButton={true} activeTab="bookings">
+        <h1 className="sr-only">Bookings</h1>
         <motion.div 
           initial={{ opacity: 0, scale: 0.95 }}
           animate={{ opacity: 1, scale: 1 }}
           className="flex items-center justify-center min-h-[400px]"
         >
-          <div className="text-center p-8 rounded-2xl bg-destructive/10 border border-destructive/20">
-            <p className="text-lg font-semibold text-destructive">Error loading bookings</p>
-            <p className="text-sm text-muted-foreground mt-2">
+          <div className="text-center p-8 rounded-lg bg-destructive/10 border border-destructive/20 shadow-elevation-1">
+            <p className="text-body font-semibold text-destructive">Error loading bookings</p>
+            <p className="text-body-sm text-muted-foreground mt-2">
               {(errorAll || errorPending || errorDates)?.message || "An unknown error occurred"}
             </p>
           </div>
@@ -49,6 +50,7 @@ function HomePageContent() {
 
   return (
     <AppShell showAddButton={true} activeTab="bookings">
+      <h1 className="sr-only">Bookings</h1>
       {isLoading ? (
         <BookingsLoadingSkeleton />
       ) : (
@@ -64,7 +66,7 @@ function HomePageContent() {
 
 export default function HomePage() {
   return (
-    <Suspense fallback={<AppShell showAddButton={true} activeTab="bookings"><BookingsLoadingSkeleton /></AppShell>}>
+    <Suspense fallback={<AppShell showAddButton={true} activeTab="bookings"><h1 className="sr-only">Bookings</h1><BookingsLoadingSkeleton /></AppShell>}>
       <HomePageContent />
     </Suspense>
   );

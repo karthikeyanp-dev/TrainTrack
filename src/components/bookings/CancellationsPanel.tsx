@@ -53,7 +53,7 @@ const CHIP_CLASSES: Record<ChipTone, string> = {
 
 function StatusChip({ tone, children }: { tone: ChipTone; children: React.ReactNode }) {
   return (
-    <span className={cn("inline-flex shrink-0 items-center rounded-full border px-1.5 py-0.5 text-[10px] font-semibold", CHIP_CLASSES[tone])}>
+    <span className={cn("inline-flex shrink-0 items-center rounded-sm border px-1.5 py-0.5 text-caption font-semibold", CHIP_CLASSES[tone])}>
       {children}
     </span>
   );
@@ -152,7 +152,7 @@ export function CancellationsPanel({ booking, record, readOnly = false, classNam
         return (
           <div
             key={entry.id}
-            className="rounded-xl border border-orange-500/30 bg-orange-500/[0.05] dark:bg-orange-950/20 px-3 py-2.5 text-xs shadow-xs"
+            className="rounded-lg border border-orange-500/30 bg-orange-500/[0.05] px-3 py-2.5 text-caption dark:bg-orange-950/20"
           >
             <div className="flex items-start gap-2">
               {isFailedPayment ? (
@@ -161,21 +161,21 @@ export function CancellationsPanel({ booking, record, readOnly = false, classNam
                 <UserX className="h-4 w-4 mt-0.5 shrink-0 text-orange-600 dark:text-orange-400" />
               )}
               <div className="min-w-0 flex-1">
-                <div className="font-semibold text-sm text-foreground break-words">{title}</div>
+                <div className="font-semibold text-body-sm text-foreground break-words">{title}</div>
                 {meta.length > 0 && (
-                  <div className="text-muted-foreground mt-0.5 break-words">{meta.join(" · ")}</div>
+                  <div className="mt-0.5 text-muted-foreground tabular-nums break-words">{meta.join(" · ")}</div>
                 )}
-                {showReason && <div className="text-muted-foreground mt-0.5 break-words">{entry.reason}</div>}
+                {showReason && <div className="mt-0.5 text-muted-foreground break-words">{entry.reason}</div>}
               </div>
               {!readOnly && !isFailedPayment && (
                 <Button
                   variant="ghost"
-                  size="icon"
-                  className="h-6 w-6 shrink-0 text-muted-foreground hover:text-foreground"
+                  size="icon-sm"
+                  className="shrink-0 text-muted-foreground hover:text-foreground"
                   onClick={() => setUndoEntryId(entry.id)}
                   title="Undo cancellation"
                 >
-                  <Undo2 className="h-3.5 w-3.5" />
+                  <Undo2 />
                 </Button>
               )}
             </div>
@@ -190,7 +190,7 @@ export function CancellationsPanel({ booking, record, readOnly = false, classNam
                       {irctc.status}
                     </StatusChip>
                   </div>
-                  <div className="text-muted-foreground break-words">
+                  <div className="text-muted-foreground tabular-nums break-words">
                     {irctcSummary(entry)}
                     {shortfall > 0 && (
                       <span className="text-amber-700 dark:text-amber-300"> · short by {formatRupees(shortfall)}</span>
@@ -201,7 +201,7 @@ export function CancellationsPanel({ booking, record, readOnly = false, classNam
                   <Button
                     variant={irctc.status === "Pending" ? "default" : "outline"}
                     size="sm"
-                    className="h-7 shrink-0 px-2.5 text-xs"
+                    className="shrink-0"
                     onClick={() => setEditing({ entryId: entry.id, leg: "irctc" })}
                   >
                     {irctc.status === "Pending" ? "Update" : "Edit"}
@@ -218,7 +218,7 @@ export function CancellationsPanel({ booking, record, readOnly = false, classNam
                       {customer.status}
                     </StatusChip>
                   </div>
-                  <div className="text-muted-foreground break-words">
+                  <div className="text-muted-foreground tabular-nums break-words">
                     {customerSummary(entry, booking.userName)}
                     {customer.note && <span> · {customer.note}</span>}
                   </div>
@@ -227,7 +227,7 @@ export function CancellationsPanel({ booking, record, readOnly = false, classNam
                   <Button
                     variant={customer.status === "Pending" ? "default" : "outline"}
                     size="sm"
-                    className="h-7 shrink-0 px-2.5 text-xs"
+                    className="shrink-0"
                     onClick={() => setEditing({ entryId: entry.id, leg: "customer" })}
                   >
                     {customer.status === "Pending" ? "Update" : "Edit"}

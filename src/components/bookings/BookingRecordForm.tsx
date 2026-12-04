@@ -421,7 +421,7 @@ export function BookingRecordForm({
   const formContent = (
     <form className="space-y-3" onSubmit={handleSubmit}>
       <div className="space-y-1">
-        <Label htmlFor={`bookedBy-${bookingId}`} className="text-xs">
+        <Label htmlFor={`bookedBy-${bookingId}`} className="text-caption">
           Booked By
         </Label>
         <Select
@@ -429,7 +429,7 @@ export function BookingRecordForm({
           onValueChange={(value) => setForm((prev) => ({ ...prev, bookedBy: value }))}
           disabled={isSubmitting}
         >
-          <SelectTrigger id={`bookedBy-${bookingId}`} className="text-sm">
+          <SelectTrigger id={`bookedBy-${bookingId}`}>
             <SelectValue placeholder="Select handler" />
           </SelectTrigger>
           <SelectContent>
@@ -443,7 +443,7 @@ export function BookingRecordForm({
       </div>
 
       <div className="space-y-1">
-        <Label htmlFor={`bookedAccount-${bookingId}`} className="text-xs">
+        <Label htmlFor={`bookedAccount-${bookingId}`} className="text-caption">
           Booked Account
         </Label>
         <AccountSelect
@@ -458,7 +458,7 @@ export function BookingRecordForm({
 
       <div className="grid grid-cols-3 gap-2">
         <div className="col-span-2 space-y-1">
-          <Label htmlFor={`bookedAmount-${bookingId}`} className="text-xs">
+          <Label htmlFor={`bookedAmount-${bookingId}`} className="text-caption">
             Booked Amount (₹)
           </Label>
           <Input
@@ -470,12 +470,12 @@ export function BookingRecordForm({
             min={0}
             step="0.01"
             disabled={isSubmitting}
-            className="text-sm font-mono"
+            className="tabular-nums"
           />
         </div>
 
         <div className="space-y-1">
-          <Label htmlFor={`commission-${bookingId}`} className="text-xs">
+          <Label htmlFor={`commission-${bookingId}`} className="text-caption">
             Commission (₹)
           </Label>
           <Input
@@ -487,26 +487,26 @@ export function BookingRecordForm({
             min={0}
             step="0.01"
             disabled={isSubmitting}
-            className="text-sm font-mono"
+            className="tabular-nums"
           />
         </div>
       </div>
 
       {/* Total Amount Display Card */}
-      <div className="flex items-center justify-between p-2.5 rounded-md bg-emerald-500/10 border border-emerald-500/30 text-xs">
+      <div className="flex items-center justify-between gap-2 rounded-md border border-emerald-500/30 bg-emerald-500/10 p-2.5 text-caption">
         <div>
-          <span className="font-semibold text-foreground block">Total Transaction Amount</span>
-          <span className="text-[11px] text-muted-foreground">
+          <span className="block font-semibold text-foreground">Total Transaction Amount</span>
+          <span className="text-caption text-muted-foreground tabular-nums">
             Ticket ₹{bookedAmountNum.toFixed(2)} + Commission ₹{commissionNum.toFixed(2)}
           </span>
         </div>
-        <div className="font-mono font-bold text-base text-emerald-600 dark:text-emerald-400">
+        <div className="text-body font-semibold tabular-nums text-emerald-600 dark:text-emerald-400">
           ₹{totalAmountNum.toFixed(2)}
         </div>
       </div>
 
       <div className="space-y-1">
-        <Label htmlFor={`methodUsed-${bookingId}`} className="text-xs">
+        <Label htmlFor={`methodUsed-${bookingId}`} className="text-caption">
           Method Used
         </Label>
         {(() => {
@@ -521,7 +521,7 @@ export function BookingRecordForm({
               onValueChange={(value) => handleMethodChange(value as PaymentMethod)}
               disabled={isSubmitting}
             >
-              <SelectTrigger id={`methodUsed-${bookingId}`} className="text-sm">
+              <SelectTrigger id={`methodUsed-${bookingId}`}>
                 <SelectValue placeholder="Select payment method" />
               </SelectTrigger>
               <SelectContent position="popper">
@@ -538,7 +538,7 @@ export function BookingRecordForm({
 
       <div className="grid grid-cols-2 items-end gap-2">
         <div className="space-y-1">
-          <Label htmlFor={`trainName-${bookingId}`} className="text-xs">
+          <Label htmlFor={`trainName-${bookingId}`} className="text-caption">
             Train Name / No. (Optional)
           </Label>
           <Input
@@ -548,12 +548,11 @@ export function BookingRecordForm({
             onChange={(e) => setForm((prev) => ({ ...prev, trainName: e.target.value }))}
             placeholder="e.g., 12345 Tamil Nadu Express"
             disabled={isSubmitting}
-            className="text-sm"
           />
         </div>
 
         <div className="space-y-1">
-          <Label htmlFor={`bookedStatus-${bookingId}`} className="text-xs">
+          <Label htmlFor={`bookedStatus-${bookingId}`} className="text-caption">
             Booked Status (Optional)
           </Label>
           <Input
@@ -563,14 +562,14 @@ export function BookingRecordForm({
             onChange={(e) => setForm((prev) => ({ ...prev, bookedStatus: e.target.value.toUpperCase() }))}
             placeholder="e.g., CNF/S6/16/SU or WL/27"
             disabled={isSubmitting}
-            className="text-sm font-mono"
+            className="font-mono"
           />
         </div>
       </div>
 
       <div className="flex gap-2 pt-2">
-        <Button type="submit" className="flex-1 text-sm" disabled={isSubmitting || isDeleting}>
-          {isSubmitting && <Loader2 className="mr-2 h-3 w-3 animate-spin" />}
+        <Button type="submit" className="flex-1" disabled={isSubmitting || isDeleting}>
+          {isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
           {isSubmitting
             ? "Saving..."
             : existingRecord
@@ -598,7 +597,6 @@ export function BookingRecordForm({
             variant="outline"
             onClick={onClose}
             disabled={isSubmitting || isDeleting}
-            className="text-sm"
           >
             Close
           </Button>
@@ -614,8 +612,8 @@ export function BookingRecordForm({
   return (
     <Card className="mt-3">
       <CardHeader className="pb-3">
-        <CardTitle className="text-sm flex items-center gap-2">
-          {existingRecord && <CheckCircle2 className="h-4 w-4 text-green-600" />}
+        <CardTitle className="flex items-center gap-2 text-body-sm">
+          {existingRecord && <CheckCircle2 className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />}
           {existingRecord ? "Update Booked Details" : "Add Booked Details"}
         </CardTitle>
       </CardHeader>

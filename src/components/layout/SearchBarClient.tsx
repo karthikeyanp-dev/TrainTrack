@@ -68,7 +68,7 @@ export function SearchBarClient() {
           placeholder="Search..."
           value={inputValue}
           onChange={(e) => setInputValue(e.target.value)}
-          className="h-9 w-full sm:w-40 md:w-56"
+          className="h-control w-full bg-muted sm:w-48 md:w-64"
           autoFocus
         />
         <Button type="submit" variant="ghost" size="icon" aria-label="Submit search">

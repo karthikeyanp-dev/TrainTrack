@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState, useMemo, useRef } from "react";
 import { useForm, useFieldArray } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -86,6 +86,7 @@ export function BookingRequirementsSheet({
   const queryClient = useQueryClient();
   const { toast } = useToast();
   const IconComponent = iconComponent || ClipboardList;
+  const contentRef = useRef<HTMLDivElement>(null);
 
   const { data: pendingBookings } = usePendingBookings();
 
@@ -230,15 +231,25 @@ export function BookingRequirementsSheet({
         >
           <IconComponent className="h-4 w-4" />
           {accountCount > 0 && (
-            <span className="absolute -top-1 -right-1 bg-primary text-primary-foreground text-xs rounded-full h-4 w-4 flex items-center justify-center">
+            <span className="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-sm bg-primary text-caption font-semibold tabular-nums text-primary-foreground">
               {accountCount}
             </span>
           )}
         </Button>
       </SheetTrigger>
-      <SheetContent side="bottom" className="h-[85vh] flex flex-col bg-card" onOpenAutoFocus={(e) => e.preventDefault()}>
-        <SheetHeader>
-          <SheetTitle>{isGroupMode ? "Group Booking Requirements" : "Booking Requirements"}</SheetTitle>
+      <SheetContent
+        ref={contentRef}
+        tabIndex={-1}
+        side="bottom"
+        className="flex h-[85vh] flex-col rounded-t-xl bg-card md:inset-6 md:m-auto md:h-[min(85dvh,48rem)] md:max-w-3xl md:rounded-xl md:border"
+        onOpenAutoFocus={(e) => {
+          // Land on the dialog itself: focusing the first Select would pop it open.
+          e.preventDefault();
+          contentRef.current?.focus();
+        }}
+      >
+        <SheetHeader className="shrink-0 md:pr-6">
+          <SheetTitle className="text-heading-3">{isGroupMode ? "Group Booking Requirements" : "Booking Requirements"}</SheetTitle>
           <SheetDescription>
             {isGroupMode 
               ? `Add prepared account details for all ${groupBookings.length} bookings in this group. These will be shared across all bookings.`
@@ -248,31 +259,31 @@ export function BookingRequirementsSheet({
         </SheetHeader>
 
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col flex-1 overflow-hidden">
-            <ScrollArea className="flex-1 pr-4">
+          <form onSubmit={form.handleSubmit(onSubmit)} className="flex min-h-0 flex-1 flex-col overflow-hidden">
+            <ScrollArea className="min-h-0 flex-1 pr-4">
               <div className="space-y-4 py-4">
                 {fields.length === 0 ? (
-                  <div className="text-center py-8 text-muted-foreground">
-                    <ClipboardList className="h-12 w-12 mx-auto mb-2 opacity-50" />
+                  <div className="py-8 text-center text-body-sm text-muted-foreground">
+                    <ClipboardList className="mx-auto mb-2 h-10 w-10 opacity-50" />
                     <p>No accounts added yet.</p>
-                    <p className="text-sm">Click the button below to add an account.</p>
+                    <p className="text-caption">Click the button below to add an account.</p>
                   </div>
                 ) : (
                   fields.map((field, index) => (
                     <Card key={field.id} className="relative">
-                      <CardContent className="pt-4 space-y-3">
-                        <div className="flex justify-between items-center mb-2">
-                          <span className="text-sm font-semibold text-muted-foreground">
+                      <CardContent className="space-y-3 pt-4 md:grid md:grid-cols-2 md:gap-4 md:space-y-0">
+                        <div className="mb-2 flex items-center justify-between md:col-span-2 md:mb-0">
+                          <span className="text-body-sm font-semibold text-secondary-foreground">
                             Account #{index + 1}
                           </span>
                           <Button
                             type="button"
                             variant="ghost"
-                            size="sm"
+                            size="icon-sm"
                             onClick={() => remove(index)}
-                            className="h-8 w-8 p-0 text-destructive hover:text-destructive"
+                            className="text-destructive hover:text-destructive"
                           >
-                            <Trash2 className="h-4 w-4" />
+                            <Trash2 />
                           </Button>
                         </div>
 
@@ -337,7 +348,7 @@ export function BookingRequirementsSheet({
                           )}
                         />
 
-                        <div className="flex gap-4">
+                        <div className="flex gap-4 md:col-span-2">
                           <FormField
                             control={form.control}
                             name={`accounts.${index}.isMasterAdded`}
@@ -349,7 +360,7 @@ export function BookingRequirementsSheet({
                                     onCheckedChange={field.onChange}
                                   />
                                 </FormControl>
-                                <FormLabel className="text-sm font-normal cursor-pointer" onClick={() => field.onChange(!field.value)}>
+                                <FormLabel className="text-body-sm font-normal cursor-pointer">
                                   Master Added
                                 </FormLabel>
                               </FormItem>
@@ -367,7 +378,7 @@ export function BookingRequirementsSheet({
                                     onCheckedChange={field.onChange}
                                   />
                                 </FormControl>
-                                <FormLabel className="text-sm font-normal cursor-pointer" onClick={() => field.onChange(!field.value)}>
+                                <FormLabel className="text-body-sm font-normal cursor-pointer">
                                   Wallet Loaded
                                 </FormLabel>
                               </FormItem>
@@ -381,19 +392,19 @@ export function BookingRequirementsSheet({
               </div>
             </ScrollArea>
 
-            <SheetFooter className="flex-col gap-2 pt-4 border-t sm:flex-col">
+            <SheetFooter className="shrink-0 flex-col gap-2 border-t border-border pt-4 sm:flex-col sm:space-x-0 md:flex-row md:justify-between">
               <Button
                 type="button"
                 variant="outline"
                 onClick={handleAddAccount}
-                className="w-full"
+                className="w-full md:w-auto"
               >
                 <Plus className="h-4 w-4 mr-2" />
                 Add Account
               </Button>
               <Button
                 type="submit"
-                className="w-full"
+                className="w-full md:w-auto"
                 disabled={mutation.isPending}
               >
                 {mutation.isPending ? "Saving..." : "Save Requirements"}

@@ -233,7 +233,7 @@ export function BookingForm({ initialData, bookingId, cancelledPassengerPids = [
     <Form {...form}>
       <motion.form 
         onSubmit={form.handleSubmit(onSubmit)} 
-        className="space-y-8"
+        className="space-y-6"
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.4 }}
@@ -242,7 +242,7 @@ export function BookingForm({ initialData, bookingId, cancelledPassengerPids = [
           <motion.div
             initial={{ opacity: 0, scale: 0.95 }}
             animate={{ opacity: 1, scale: 1 }}
-            className="p-3 bg-destructive/10 border border-destructive/20 rounded-xl"
+            className="rounded-lg border border-destructive/20 bg-destructive/10 p-3"
           >
             <FormMessage className="text-destructive" />
           </motion.div>
@@ -259,7 +259,7 @@ export function BookingForm({ initialData, bookingId, cancelledPassengerPids = [
             name="bookingType"
             render={({ field }) => (
               <FormItem className="space-y-3">
-                <FormLabel className="flex items-center gap-2 text-base font-semibold">
+                <FormLabel className="flex items-center gap-2 text-body-sm font-semibold">
                   <Ticket className="h-4 w-4 text-primary" />
                   Booking Type
                 </FormLabel>
@@ -270,17 +270,20 @@ export function BookingForm({ initialData, bookingId, cancelledPassengerPids = [
                     className="flex flex-wrap gap-3"
                   >
                     {ALL_BOOKING_TYPES.map((type) => (
-                       <FormItem key={type} className="flex items-center space-x-2 space-y-0">
+                       <FormItem
+                          key={type}
+                          className="flex items-center space-x-0 space-y-0 rounded-md focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2 focus-within:ring-offset-background"
+                       >
                           <FormControl>
                             <RadioGroupItem value={type} className="sr-only peer" id={`type-${type}`} />
                           </FormControl>
                           <FormLabel 
                             htmlFor={`type-${type}`}
                             className={cn(
-                              "flex items-center gap-2 px-4 py-2 rounded-xl border-2 cursor-pointer transition-all font-medium",
+                              "flex h-control min-h-touch sm:min-h-0 items-center gap-2 rounded-md border px-4 text-body-sm font-medium cursor-pointer transition-colors",
                               field.value === type
                                 ? "border-primary bg-primary/10 text-primary"
-                                : "border-muted bg-muted/50 hover:bg-muted hover:border-muted-foreground/30"
+                                : "border-border-strong bg-background hover:bg-accent"
                             )}
                           >
                             {type === "Tatkal" && <Sparkles className="h-4 w-4" />}
@@ -320,7 +323,7 @@ export function BookingForm({ initialData, bookingId, cancelledPassengerPids = [
               variant="outline"
               size="icon"
               onClick={handleSwap}
-              className="mt-6 self-center rounded-full h-10 w-10 border-2 hover:bg-primary/10 hover:border-primary/50 transition-colors"
+              className="self-center rounded-md border-border-strong hover:border-primary/50 hover:bg-primary/10 md:mt-6"
               aria-label="Swap source and destination"
             >
               <ArrowRightLeft className="h-4 w-4" />
@@ -340,7 +343,6 @@ export function BookingForm({ initialData, bookingId, cancelledPassengerPids = [
                       {...field}
                       onChange={(e) => field.onChange(e.target.value.toUpperCase())}
                       value={field.value || ''}
-                      className="h-11"
                     />
                   </FormControl>
                   <FormMessage />
@@ -351,7 +353,7 @@ export function BookingForm({ initialData, bookingId, cancelledPassengerPids = [
 
         {/* Dates Section */}
         <motion.div 
-          className="grid md:grid-cols-2 gap-6"
+          className="grid gap-4 md:grid-cols-2 md:gap-6"
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.2 }}
@@ -394,7 +396,7 @@ export function BookingForm({ initialData, bookingId, cancelledPassengerPids = [
                   </PopoverContent>
                 </Popover>
                 {field.value && (
-                  <p className="text-xs text-muted-foreground">{format(field.value, "EEEE")}</p>
+                  <p className="text-caption text-muted-foreground">{format(field.value, "EEEE")}</p>
                 )}
                 <FormMessage />
               </FormItem>
@@ -438,7 +440,7 @@ export function BookingForm({ initialData, bookingId, cancelledPassengerPids = [
                   </PopoverContent>
                 </Popover>
                 {field.value && (
-                  <p className="text-xs text-muted-foreground">{format(field.value, "EEEE")}</p>
+                  <p className="text-caption text-muted-foreground">{format(field.value, "EEEE")}</p>
                 )}
                 <FormMessage />
               </FormItem>
@@ -448,7 +450,7 @@ export function BookingForm({ initialData, bookingId, cancelledPassengerPids = [
 
         {/* Class & User Section */}
         <motion.div
-          className="grid md:grid-cols-2 gap-6"
+          className="grid gap-4 md:grid-cols-2 md:gap-6"
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.3 }}
@@ -491,7 +493,7 @@ export function BookingForm({ initialData, bookingId, cancelledPassengerPids = [
                 Requested by
               </FormLabel>
               <FormControl>
-                <Input placeholder="e.g., Rajesh" {...field} value={field.value || ''} className="h-11"/>
+                <Input placeholder="e.g., Rajesh" {...field} value={field.value || ''} />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -505,33 +507,37 @@ export function BookingForm({ initialData, bookingId, cancelledPassengerPids = [
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.4 }}
         >
-          <FormLabel className="flex items-center gap-2 mb-4 text-lg font-semibold">
+          <FormLabel className="flex items-center gap-2 mb-4 text-body font-semibold">
             <Users className="h-5 w-5 text-primary" /> 
             Passenger Details
           </FormLabel>
           {fields.map((item, index) => {
             const isCancelledPassenger = !!item.pid && cancelledPassengerPids.includes(item.pid);
             return (
-            <div key={item.id} className="space-y-4 p-4 mb-4 border rounded-md relative shadow-sm bg-card">
-              {isCancelledPassenger && (
-                <span
-                  className="absolute top-2 right-2 md:top-3 md:right-3 inline-flex items-center rounded-full border border-orange-500/30 bg-orange-500/15 px-2 py-0.5 text-[11px] font-semibold text-orange-700 dark:text-orange-300"
-                  title="This passenger was cancelled. Undo the cancellation on the booking to remove them."
-                >
-                  Cancelled
-                </span>
-              )}
-              {fields.length > 1 && !isCancelledPassenger && (
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon"
-                  onClick={() => remove(index)}
-                  className="text-destructive hover:bg-destructive/10 absolute top-2 right-2 md:top-3 md:right-3 p-1 h-7 w-7 md:h-8 md:w-8"
-                  aria-label="Remove passenger"
-                >
-                  <X className="h-4 w-4" />
-                </Button>
+            <div key={item.id} className="space-y-4 p-4 mb-4 border border-border-strong rounded-lg relative bg-secondary/40">
+              {(isCancelledPassenger || (fields.length > 1 && !isCancelledPassenger)) && (
+                <div className="flex items-center gap-2">
+                  {isCancelledPassenger && (
+                    <span
+                      className="inline-flex items-center rounded-sm border border-orange-500/30 bg-orange-500/15 px-2 py-0.5 text-caption font-semibold text-orange-700 dark:text-orange-300"
+                      title="This passenger was cancelled. Undo the cancellation on the booking to remove them."
+                    >
+                      Cancelled
+                    </span>
+                  )}
+                  {fields.length > 1 && !isCancelledPassenger && (
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon-sm"
+                      onClick={() => remove(index)}
+                      className="ml-auto text-destructive hover:bg-destructive/10"
+                      aria-label="Remove passenger"
+                    >
+                      <X className="h-4 w-4" />
+                    </Button>
+                  )}
+                </div>
               )}
               {/* Name, then age beside date of birth; one row on wider screens. */}
               <div className="grid grid-cols-[4.5rem_minmax(0,1fr)] md:grid-cols-[minmax(0,1fr)_5rem_11rem] gap-x-3 gap-y-4 md:gap-x-4 items-start">
@@ -607,14 +613,25 @@ export function BookingForm({ initialData, bookingId, cancelledPassengerPids = [
                         <RadioGroup
                           onValueChange={field.onChange}
                           value={field.value ?? undefined}
-                          className="flex flex-wrap items-center gap-x-4 gap-y-2 pt-1"
+                          className="flex flex-wrap items-center gap-2 pt-1"
                         >
                           {ALL_PASSENGER_GENDERS.map((gender) => (
-                            <FormItem key={gender} className="flex items-center space-x-2 space-y-0">
+                            <FormItem
+                              key={gender}
+                              className="flex items-center space-x-0 space-y-0 rounded-md focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2 focus-within:ring-offset-background"
+                            >
                               <FormControl>
-                                <RadioGroupItem value={gender} id={`${field.name}-${gender}`} />
+                                <RadioGroupItem value={gender} id={`${field.name}-${gender}`} className="sr-only" />
                               </FormControl>
-                              <FormLabel htmlFor={`${field.name}-${gender}`} className="font-normal cursor-pointer">
+                              <FormLabel
+                                htmlFor={`${field.name}-${gender}`}
+                                className={cn(
+                                  "flex h-control min-h-touch sm:min-h-0 items-center rounded-md border px-3 text-body-sm cursor-pointer transition-colors",
+                                  field.value === gender
+                                    ? "border-primary bg-primary/10 font-medium text-primary"
+                                    : "border-border-strong bg-background font-normal hover:bg-accent"
+                                )}
+                              >
                                 {gender === 'M' ? 'Male' : gender === 'F' ? 'Female' : 'Other'}
                               </FormLabel>
                             </FormItem>
@@ -638,21 +655,20 @@ export function BookingForm({ initialData, bookingId, cancelledPassengerPids = [
                     control={form.control}
                     name={`passengers.${index}.berthRequired`}
                     render={({ field }) => (
-                      <FormItem className="flex flex-row items-start space-x-3 space-y-0 mt-3 p-3 bg-muted/30 rounded-md">
+                      <FormItem className="flex flex-row items-start space-x-3 space-y-0 mt-3 rounded-lg border border-border bg-muted/40 p-3">
                         <FormControl>
                           <input
                             type="checkbox"
                             checked={field.value || false}
                             onChange={(e) => field.onChange(e.target.checked)}
-                            className="h-4 w-4 mt-0.5 rounded border-gray-300"
-                            id={`berth-${index}`}
+                            className="mt-0.5 h-4 w-4 shrink-0 rounded-sm border-border-strong accent-primary"
                           />
                         </FormControl>
                         <div className="space-y-1 leading-none">
-                          <FormLabel htmlFor={`berth-${index}`} className="text-sm font-normal cursor-pointer">
+                          <FormLabel className="text-body-sm font-normal cursor-pointer">
                             Berth Required (Child Passenger)
                           </FormLabel>
-                          <p className="text-xs text-muted-foreground">
+                          <p className="text-caption text-muted-foreground">
                             Check if a separate berth is needed for this child
                           </p>
                         </div>
@@ -679,9 +695,9 @@ export function BookingForm({ initialData, bookingId, cancelledPassengerPids = [
                 form.setValue(`passengers.${newIndex}.berthRequired`, false, { shouldValidate: false });
               }, 0);
             }}
-            className="mt-2"
+            className="mt-2 w-full sm:w-auto"
           >
-            <UserPlus className="mr-2 h-4 w-4" /> Add Passenger
+            <UserPlus className="h-4 w-4" /> Add Passenger
           </Button>
            {form.formState.errors.passengers && typeof form.formState.errors.passengers.message === 'string' && (
             <FormMessage className="mt-2">
@@ -696,6 +712,7 @@ export function BookingForm({ initialData, bookingId, cancelledPassengerPids = [
         </motion.div>
         <Separator />
 
+        <div className="space-y-4 rounded-lg border border-border-strong bg-secondary/40 p-4">
         <FormField
           control={form.control}
           name="trainPreference"
@@ -717,9 +734,9 @@ export function BookingForm({ initialData, bookingId, cancelledPassengerPids = [
           control={form.control}
           name="upgradePreferred"
           render={({ field }) => (
-            <FormItem className="flex flex-row items-center justify-between rounded-lg border p-4">
+            <FormItem className="flex flex-row items-center justify-between gap-4 rounded-md border border-border bg-card px-4 py-3">
               <div className="space-y-0.5">
-                <FormLabel className="text-base">Upgrade Preferred</FormLabel>
+                <FormLabel className="cursor-pointer text-body-sm">Upgrade Preferred</FormLabel>
                 {/* <FormDescription>
                   Check if an upgrade is preferred if available.
                 </FormDescription> */}
@@ -729,7 +746,7 @@ export function BookingForm({ initialData, bookingId, cancelledPassengerPids = [
                   type="checkbox"
                   checked={field.value || false}
                   onChange={(e) => field.onChange(e.target.checked)}
-                  className="h-5 w-5 rounded border-gray-300"
+                  className="h-5 w-5 shrink-0 rounded-sm border-border-strong accent-primary"
                 />
               </FormControl>
             </FormItem>
@@ -752,9 +769,11 @@ export function BookingForm({ initialData, bookingId, cancelledPassengerPids = [
             </FormItem>
           )}
         />
-        <div className="flex flex-wrap gap-4">
+        </div>
+
+        <div className="flex flex-wrap gap-3">
           <Button type="submit" className="w-full sm:w-auto" disabled={isSubmitting}>
-            {isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+            {isSubmitting && <Loader2 className="h-4 w-4 animate-spin" />}
             {isSubmitting ? (isEditMode ? "Updating..." : "Saving Request...") : (isEditMode ? "Update Booking" : "Save Booking Request")}
           </Button>
           <Button

@@ -12,19 +12,22 @@ export default {
   theme: {
   	extend: {
       fontFamily: {
-        sans: ["var(--font-inter)", ...fontFamily.sans],
+        sans: ["var(--font-geist)", ...fontFamily.sans],
+        mono: ["var(--font-geist-mono)", ...fontFamily.mono],
       },
       fontSize: {
-        'display': ['3rem', { lineHeight: '1.1', fontWeight: '700' }],
-        'display-sm': ['2.25rem', { lineHeight: '1.2', fontWeight: '700' }],
-        'heading-1': ['1.875rem', { lineHeight: '1.2', fontWeight: '700' }],
-        'heading-2': ['1.5rem', { lineHeight: '1.3', fontWeight: '600' }],
-        'heading-3': ['1.25rem', { lineHeight: '1.4', fontWeight: '600' }],
-        'heading-4': ['1.125rem', { lineHeight: '1.5', fontWeight: '600' }],
-        'body-lg': ['1.125rem', { lineHeight: '1.6' }],
-        'body': ['1rem', { lineHeight: '1.6' }],
-        'body-sm': ['0.875rem', { lineHeight: '1.5' }],
         'caption': ['0.75rem', { lineHeight: '1.5' }],
+        'body-sm': ['0.875rem', { lineHeight: '1.5' }],
+        'body': ['1rem', { lineHeight: '1.6' }],
+        'heading-3': ['1.25rem', { lineHeight: '1.4', fontWeight: '600' }],
+        'heading-2': ['1.5rem', { lineHeight: '1.3', fontWeight: '600' }],
+        'heading-1': ['1.875rem', { lineHeight: '1.2', fontWeight: '700' }],
+      },
+      spacing: {
+        control: '2.25rem',
+        'control-lg': '2.5rem',
+        'control-sm': '2rem',
+        touch: '2.75rem',
       },
   		colors: {
   			background: 'hsl(var(--background))',
@@ -39,7 +42,13 @@ export default {
   			},
   			primary: {
   				DEFAULT: 'hsl(var(--primary))',
-  				foreground: 'hsl(var(--primary-foreground))'
+  				foreground: 'hsl(var(--primary-foreground))',
+  				bright: 'hsl(var(--primary-bright))'
+  			},
+  			route: 'hsl(var(--route))',
+  			hero: {
+  				DEFAULT: 'hsl(var(--hero-bg))',
+  				card: 'hsl(var(--hero-card))'
   			},
   			secondary: {
   				DEFAULT: 'hsl(var(--secondary))',
@@ -66,6 +75,7 @@ export default {
   				foreground: 'hsl(var(--destructive-foreground))'
   			},
   			border: 'hsl(var(--border))',
+  			'border-strong': 'hsl(var(--border-strong))',
   			input: 'hsl(var(--input))',
   			ring: 'hsl(var(--ring))',
   			chart: {
@@ -73,7 +83,8 @@ export default {
   				'2': 'hsl(var(--chart-2))',
   				'3': 'hsl(var(--chart-3))',
   				'4': 'hsl(var(--chart-4))',
-  				'5': 'hsl(var(--chart-5))'
+  				'5': 'hsl(var(--chart-5))',
+ 				'6': 'hsl(var(--chart-6))'
   			},
   			sidebar: {
   				DEFAULT: 'hsl(var(--sidebar-background))',
@@ -97,9 +108,10 @@ export default {
   			'glow-accent': '0 0 20px -5px hsl(var(--accent) / 0.4)',
   		},
   		borderRadius: {
+  			xl: 'calc(var(--radius) + 4px)',
   			lg: 'var(--radius)',
-  			md: 'calc(var(--radius) - 2px)',
-  			sm: 'calc(var(--radius) - 4px)'
+  			md: 'calc(var(--radius) - 4px)',
+  			sm: 'calc(var(--radius) - 6px)'
   		},
   		keyframes: {
   			'accordion-down': {
