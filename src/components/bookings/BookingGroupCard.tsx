@@ -351,31 +351,31 @@ ${passengerDetailsText}${preferencesText ? `\n---\n${preferencesText}` : ""}${re
 
 
   return (
-    <Card className="w-full min-w-0 border-2 overflow-hidden bg-slate-100/80 dark:bg-slate-800/40" style={{ borderColor: 'rgb(186 190 197 / 40%)' }}>
+    <Card className="w-full min-w-0 overflow-hidden border-border-strong bg-secondary">
       {/* Header Section */}
-      <div className="bg-muted/30 p-4 flex flex-col gap-4">
-        <div className="flex justify-between items-start">
-          <div className="flex gap-3 items-center">
-             <div className="p-2 rounded-full bg-white">
-                <Layers className="h-6 w-6 text-primary" />
+      <div className="flex flex-col gap-3 border-b border-border px-4 py-3.5 sm:px-5 sm:py-4">
+        <div className="flex justify-between items-start gap-3">
+          <div className="flex gap-3 items-center min-w-0">
+             <div className="flex h-control w-control shrink-0 items-center justify-center rounded-md bg-primary/10 text-primary">
+                <Layers className="h-5 w-5" />
              </div>
-             <div>
-                <CardTitle className="text-lg">Group Booking</CardTitle>
-                <CardDescription>
+             <div className="min-w-0">
+                <CardTitle className="text-heading-3">Group Booking</CardTitle>
+                <CardDescription className="text-body-sm">
                   {bookings.length} Bookings • {totalPassengers} Passengers
                 </CardDescription>
              </div>
           </div>
-          <div className="flex gap-2">
+          <div className="flex shrink-0 gap-1.5">
             {!selectionMode && (
               <Button
-                variant="ghost"
-                size="sm"
+                variant="outline"
+                size="icon-sm"
                 onClick={handleShare}
-                className="h-8 w-8 px-0 justify-center bg-white hover:bg-white/90 text-primary hover:text-primary"
+                className="text-primary hover:text-primary"
                 title="Share"
               >
-                <Share2 className="h-5 w-5" />
+                <Share2 />
               </Button>
             )}
             {/* Shared ID(s) entry point: the ID(s) accordion below only renders once accounts are added */}
@@ -386,44 +386,50 @@ ${passengerDetailsText}${preferencesText ? `\n---\n${preferencesText}` : ""}${re
                 isGroupMode={true}
                 groupBookings={bookings}
                 onSaveGroup={handleSaveGroupRequirements}
-                className="flex-none aspect-auto h-8 w-8 p-0 border-0 bg-white hover:bg-white/90 text-primary hover:text-primary"
+                className="flex-none aspect-auto h-control-sm w-control-sm p-0 text-primary hover:text-primary"
               />
             )}
             {!selectionMode && cancellablePassengers > 0 && (
               <Button
-                variant="ghost"
-                size="sm"
+                variant="outline"
+                size="icon-sm"
                 onClick={() => setCancelDialog({ open: true, all: false })}
-                className="h-8 w-8 px-0 justify-center bg-white hover:bg-white/90 text-orange-600 hover:text-orange-700"
+                className="text-orange-600 hover:text-orange-700"
                 title="Cancel passengers"
               >
-                <UserX className="h-5 w-5" />
+                <UserX />
               </Button>
             )}
             {!selectionMode && allowUngroup && (
                 <Button
-                  variant="ghost"
-                  size="sm"
+                  variant="outline"
+                  size="icon-sm"
                   onClick={() => setShowUngroupDialog(true)}
-                  className="h-8 w-8 px-0 justify-center bg-white hover:bg-white/90 text-[hsl(0_50%_53%)] hover:text-[hsl(0_50%_53%)]"
+                  className="text-destructive hover:text-destructive"
                   title="Ungroup"
               >
-                  <Link2Off className="h-5 w-5 text-[hsl(0_50%_53%)]" />
+                  <Link2Off />
               </Button>
             )}
           </div>
         </div>
         
         {/* Route & Class Summary */}
-        <div className="flex flex-wrap gap-2 text-sm text-muted-foreground">
-             <Badge variant="outline">{uniqueSources.join(", ")} → {uniqueDestinations.join(", ")}</Badge>
-             {classes.map(c => <Badge key={c} variant="secondary">{c}</Badge>)}
+        <div className="flex flex-wrap gap-1.5 text-body-sm text-secondary-foreground">
+             <Badge variant="outline" className="border-border-strong bg-card">
+               <span>
+                 <span className="font-booking-route">{uniqueSources.join(", ")}</span>
+                 {" → "}
+                 <span className="font-booking-route">{uniqueDestinations.join(", ")}</span>
+               </span>
+             </Badge>
+             {classes.map(c => <Badge key={c} variant="outline" className="border-border-strong bg-card">{c}</Badge>)}
         </div>
       </div>
 
       {/* Individual Bookings List */}
-      <CardContent className="p-4 bg-muted/10 space-y-4 border-t">
-        <h4 className="font-medium text-sm text-muted-foreground mb-2">Individual Bookings</h4>
+      <CardContent className="space-y-3 border-t border-border px-4 py-3.5 sm:px-5">
+        <h4 className="text-caption font-semibold uppercase tracking-wider text-muted-foreground">Individual Bookings</h4>
         {bookings.map(booking => (
           <BookingCard 
             key={booking.id} 
@@ -439,17 +445,17 @@ ${passengerDetailsText}${preferencesText ? `\n---\n${preferencesText}` : ""}${re
 
       {/* Shared Details Section - each accordion only renders once its details are added */}
       {(hasSharedPreparedAccounts || hasGroupBookedDetails) && (
-        <CardContent className="p-4 border-t bg-muted/5 grid grid-cols-1 gap-4">
+        <CardContent className="grid grid-cols-1 gap-3 border-t border-border px-4 py-3.5 sm:px-5">
           {/* Shared Prepared Accounts Section */}
           {hasSharedPreparedAccounts && (
             <div className="flex flex-col h-full">
               <Accordion type="single" collapsible className="w-full">
-                <AccordionItem value="group-ids" className="rounded-xl border border-slate-300/80 dark:border-slate-700/90 bg-white/60 dark:bg-slate-900/50 px-3.5 shadow-xs overflow-hidden">
-                  <AccordionTrigger className="py-2.5 text-sm hover:no-underline">
+                <AccordionItem value="group-ids" className="overflow-hidden rounded-lg border border-border-strong bg-card px-3.5">
+                  <AccordionTrigger className="py-2.5 text-body-sm hover:no-underline">
                     <div className="flex items-center gap-2">
                       <CreditCard className="h-4 w-4 text-purple-600 dark:text-purple-400" />
                       <span className="font-semibold text-foreground">ID(s) for Booking</span>
-                      <span className="bg-purple-500/10 text-purple-700 dark:text-purple-300 border border-purple-500/20 text-xs px-2 py-0.5 rounded-full font-semibold">
+                      <span className="rounded-sm border border-purple-500/20 bg-purple-500/10 px-2 py-0.5 text-caption font-semibold tabular-nums text-purple-700 dark:text-purple-300">
                         {firstBookingWithAccounts.preparedAccounts?.length}
                       </span>
                     </div>
@@ -459,45 +465,45 @@ ${passengerDetailsText}${preferencesText ? `\n---\n${preferencesText}` : ""}${re
                       {firstBookingWithAccounts.preparedAccounts?.map((account, index) => (
                         <div
                           key={index}
-                          className="rounded-lg border border-slate-200 dark:border-slate-800 bg-white/90 dark:bg-slate-800/80 p-2.5 text-xs space-y-2 shadow-xs"
+                          className="space-y-2 rounded-md border border-border bg-secondary/40 p-2.5 text-caption"
                         >
                           <div className="flex justify-between items-center gap-2">
-                            <span className="font-semibold text-foreground/90 text-xs">
+                            <span className="text-caption font-semibold text-secondary-foreground">
                               Account #{index + 1}
                             </span>
                             <div className="flex items-center gap-1.5 shrink-0">
                               <span className={cn(
-                                "inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[10px] font-medium",
+                                "inline-flex items-center gap-1 rounded-sm border px-1.5 py-0.5 text-caption font-medium",
                                 account.isMasterAdded
-                                  ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20"
-                                  : "bg-muted text-muted-foreground border border-border/40"
+                                  ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/20"
+                                  : "bg-muted text-muted-foreground border-border"
                               )}>
                                 {account.isMasterAdded ? <Check className="h-3 w-3" /> : <X className="h-3 w-3" />}
                                 Master
                               </span>
                               <span className={cn(
-                                "inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[10px] font-medium",
+                                "inline-flex items-center gap-1 rounded-sm border px-1.5 py-0.5 text-caption font-medium",
                                 account.isWalletLoaded
-                                  ? "bg-blue-500/10 text-blue-700 dark:text-blue-400 border border-blue-500/20"
-                                  : "bg-muted text-muted-foreground border border-border/40"
+                                  ? "bg-blue-500/10 text-blue-700 dark:text-blue-400 border-blue-500/20"
+                                  : "bg-muted text-muted-foreground border-border"
                               )}>
                                 {account.isWalletLoaded ? <Check className="h-3 w-3" /> : <X className="h-3 w-3" />}
                                 Wallet{account.walletAmount !== undefined ? ` (₹${account.walletAmount.toFixed(2)})` : ''}
                               </span>
                             </div>
                           </div>
-                          <div className="space-y-1.5 pt-1.5 border-t border-border/40 text-xs">
+                          <div className="space-y-1.5 border-t border-border pt-1.5 text-caption">
                             <div className="flex items-center gap-2">
-                              <span className="text-muted-foreground text-[11px] w-12 shrink-0">User:</span>
+                              <span className="w-12 shrink-0 text-caption text-muted-foreground">User:</span>
                               <span className="font-mono font-medium text-foreground select-all">{account.username}</span>
                             </div>
                             <div className="flex items-center gap-2">
-                              <span className="text-muted-foreground text-[11px] w-12 shrink-0">Pass:</span>
-                              <span className="font-mono font-medium text-foreground bg-muted/60 dark:bg-slate-900/60 px-1.5 py-0.5 rounded select-all">{account.password}</span>
+                              <span className="w-12 shrink-0 text-caption text-muted-foreground">Pass:</span>
+                              <span className="rounded-sm bg-muted px-1.5 py-0.5 font-mono font-medium text-foreground select-all">{account.password}</span>
                             </div>
                             {account.handlingBy && (
                               <div className="flex items-center gap-2 pt-0.5">
-                                <span className="text-muted-foreground text-[11px] w-12 shrink-0">Handler:</span>
+                                <span className="w-12 shrink-0 text-caption text-muted-foreground">Handler:</span>
                                 <span className="font-medium text-foreground">{account.handlingBy}</span>
                               </div>
                             )}
@@ -515,13 +521,13 @@ ${passengerDetailsText}${preferencesText ? `\n---\n${preferencesText}` : ""}${re
           {hasGroupBookedDetails && (
             <div className="flex flex-col h-full min-w-0">
               <Accordion type="single" collapsible className="w-full">
-                <AccordionItem value="group-booked-details" className="rounded-xl border border-emerald-500/30 dark:border-emerald-500/20 bg-emerald-500/[0.04] dark:bg-emerald-950/20 px-3.5 shadow-xs overflow-hidden">
-                  <AccordionTrigger className="py-2.5 text-sm hover:no-underline">
+                <AccordionItem value="group-booked-details" className="overflow-hidden rounded-lg border border-emerald-500/30 bg-emerald-500/[0.04] px-3.5 dark:border-emerald-500/20 dark:bg-emerald-950/20">
+                  <AccordionTrigger className="py-2.5 text-body-sm hover:no-underline">
                     <div className="flex items-center gap-2">
                       <CheckCircle2 className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
                       <span className="font-semibold text-foreground">Booked Details</span>
                       {groupBookingDetails && (
-                        <span className="text-xs font-mono font-bold text-emerald-600 dark:text-emerald-400 ml-auto mr-1">
+                        <span className="ml-auto mr-1 text-caption font-semibold tabular-nums text-emerald-600 dark:text-emerald-400">
                           ₹{groupBookingDetails.totalAmount.toFixed(2)}
                         </span>
                       )}
@@ -529,88 +535,88 @@ ${passengerDetailsText}${preferencesText ? `\n---\n${preferencesText}` : ""}${re
                   </AccordionTrigger>
                   <AccordionContent className="pt-1 pb-2.5">
                     {isLoadingGroupBookingDetails ? (
-                      <div className="h-full flex items-center justify-center p-6 text-sm text-muted-foreground">
+                      <div className="h-full flex items-center justify-center p-6 text-body-sm text-muted-foreground">
                         <Loader2 className="h-4 w-4 animate-spin mr-2" />
                         Loading…
                       </div>
                     ) : (
                       <div className="space-y-3">
-                        <div className="flex items-center justify-between p-2 bg-green-50 dark:bg-green-900/20 rounded border border-green-200 dark:border-green-800">
-                          <span className="text-xs font-medium text-green-700 dark:text-green-400 flex items-center gap-1.5">
+                        <div className="flex items-center justify-between gap-2 rounded-md border border-emerald-500/25 bg-emerald-500/10 px-2.5 py-2">
+                          <span className="flex items-center gap-1.5 text-caption font-medium text-emerald-700 dark:text-emerald-400">
                             <CheckCircle2 className="h-3.5 w-3.5" />
                             Status: Booked
                           </span>
                           <div className="flex items-center gap-1.5">
-                            <Badge variant="outline" className="bg-background text-xs">
+                            <Badge variant="outline" className="bg-background text-caption tabular-nums">
                               {bookings.length} Bookings
                             </Badge>
                             <Button
                               variant="ghost"
-                              size="icon"
-                              className="h-6 w-6 text-muted-foreground hover:text-foreground"
+                              size="icon-sm"
+                              className="text-muted-foreground hover:text-foreground"
                               onClick={() => setShowEditRecordForm(true)}
                               title="Edit Booked Details"
                             >
-                              <Edit3 className="h-3 w-3" />
+                              <Edit3 />
                             </Button>
                           </div>
                         </div>
 
-                        <div className="grid grid-cols-2 gap-2 text-xs">
+                        <div className="grid grid-cols-2 gap-2 text-caption">
                           <div className="min-w-0 space-y-1">
-                            <span className="text-muted-foreground block">Booked By</span>
+                            <span className="block text-caption font-medium uppercase tracking-wider text-muted-foreground">Booked By</span>
                             <span className="font-medium truncate block" title={groupBookingDetails!.bookedBy}>
                               {groupBookingDetails!.bookedBy}
                             </span>
                           </div>
                           <div className="min-w-0 space-y-1">
-                            <span className="text-muted-foreground block">Total Amount</span>
-                            <span className="font-medium">
+                            <span className="block text-caption font-medium uppercase tracking-wider text-muted-foreground">Total Amount</span>
+                            <span className="font-medium tabular-nums">
                               {groupBookingDetails!.bookedAmount != null ? `₹${groupBookingDetails!.bookedAmount}` : `₹${groupBookingDetails!.totalAmount.toFixed(2)}`}
                               {typeof groupBookingDetails!.commission === "number" && groupBookingDetails!.commission > 0 && (
-                                <span className="ml-1 text-[10px] text-muted-foreground font-medium">+ ₹{groupBookingDetails!.commission.toFixed(2)} (comm)</span>
+                                <span className="ml-1 text-caption text-muted-foreground font-medium">+ ₹{groupBookingDetails!.commission.toFixed(2)} (comm)</span>
                               )}
                             </span>
                           </div>
                           <div className="min-w-0 space-y-1">
-                            <span className="text-muted-foreground block">Account Used</span>
-                            <span className="font-medium truncate block" title={groupBookingDetails!.bookedAccountUsername}>
+                            <span className="block text-caption font-medium uppercase tracking-wider text-muted-foreground">Account Used</span>
+                            <span className="font-mono font-medium truncate block" title={groupBookingDetails!.bookedAccountUsername}>
                               {groupBookingDetails!.bookedAccountUsername}
                             </span>
                           </div>
                           <div className="min-w-0 space-y-1">
-                            <span className="text-muted-foreground block">Payment Method</span>
+                            <span className="block text-caption font-medium uppercase tracking-wider text-muted-foreground">Payment Method</span>
                             <span className="font-medium">{groupBookingDetails!.methodUsed}</span>
                           </div>
                           {groupBookingDetails!.trainName && (
                             <div className="min-w-0 space-y-1">
-                              <span className="text-muted-foreground block">Train</span>
+                              <span className="block text-caption font-medium uppercase tracking-wider text-muted-foreground">Train</span>
                               <span className="font-medium break-words block">{groupBookingDetails!.trainName}</span>
                             </div>
                           )}
                           {groupBookingDetails!.bookedStatus && (
                             <div className="min-w-0 space-y-1">
-                              <span className="text-muted-foreground block">Booked Status</span>
+                              <span className="block text-caption font-medium uppercase tracking-wider text-muted-foreground">Booked Status</span>
                               <span className="font-mono font-semibold select-all break-words block">{groupBookingDetails!.bookedStatus}</span>
                             </div>
                           )}
                         </div>
 
                         <div className="space-y-2">
-                          <div className="text-xs font-medium text-foreground/80">Split per booking</div>
-                          <div className="space-y-2">
+                          <div className="text-caption font-medium text-secondary-foreground">Split per booking</div>
+                          <div className="space-y-1.5">
                             {groupBookingDetails!.splitByBooking.map(x => (
-                              <div key={x.bookingId} className="flex items-center justify-between rounded-md border bg-muted/10 px-3 py-2 text-xs">
+                              <div key={x.bookingId} className="flex items-center justify-between gap-2 rounded-md border border-border bg-secondary/40 px-3 py-2 text-caption">
                                 <span className="text-muted-foreground">
                                   {x.passengers} pax • {x.bookingFor}
                                 </span>
-                                <span className="font-medium">₹{x.amountCharged.toFixed(2)}</span>
+                                <span className="font-medium tabular-nums">₹{x.amountCharged.toFixed(2)}</span>
                               </div>
                             ))}
                           </div>
                         </div>
 
-                        <div className="text-xs text-center text-muted-foreground border-t pt-2">
+                        <div className="border-t border-border pt-2 text-center text-caption text-muted-foreground">
                           Details are applied to all bookings in this group.
                         </div>
                       </div>
@@ -624,7 +630,7 @@ ${passengerDetailsText}${preferencesText ? `\n---\n${preferencesText}` : ""}${re
       )}
 
       {/* Group Status Update Section */}
-      <CardContent className="p-4 border-t bg-muted/5">
+      <CardContent className="border-t border-border px-4 py-3.5 sm:px-5">
         <GroupStatusUpdate
           bookings={bookings}
           groupId={groupId}
@@ -722,6 +728,9 @@ function GroupStatusUpdate({ bookings, groupId, onCancelAll }: GroupStatusUpdate
       handler?: string;
     }) => {
       const bookingIds = bookings.map(b => b.id);
+      // The live `bookings` prop shrinks as each member leaves this tab, so the
+      // count has to be captured here rather than read in onSuccess.
+      const count = bookingIds.length;
       if (status === "Requested") {
         // Going back to pending drops cancellation/refund details and takes back
         // any refund that was added to a wallet balance for them.
@@ -729,20 +738,21 @@ function GroupStatusUpdate({ bookings, groupId, onCancelAll }: GroupStatusUpdate
           if (getCancellations(booking).length === 0 && !booking.refundDetails) continue;
           const cleared = await clearBookingCancellations(booking.id);
           if (!cleared.success) {
-            return { success: false, error: cleared.error };
+            return { success: false, error: cleared.error, count };
           }
         }
         queryClient.invalidateQueries({ queryKey: ["accounts"] });
       }
-      return await updateGroupBookingStatus(bookingIds, status, reason, handler);
+      const result = await updateGroupBookingStatus(bookingIds, status, reason, handler);
+      return { ...result, count };
     },
     onSuccess: (result) => {
       queryClient.invalidateQueries({ queryKey: ["bookings"] });
-      
+
       if (result.success) {
         toast({
           title: "Status Updated",
-          description: `Updated status for ${bookings.length} bookings in group.`,
+          description: `Updated status for ${result.count} booking${result.count === 1 ? "" : "s"} in group.`,
         });
       } else {
         toast({
@@ -819,7 +829,7 @@ function GroupStatusUpdate({ bookings, groupId, onCancelAll }: GroupStatusUpdate
   return (
     <div className="space-y-3">
       <div className="flex flex-col gap-1.5">
-        <Label className="text-xs" style={{ color: '#AB945E', fontWeight: 700 }}>
+        <Label className="text-caption font-semibold uppercase tracking-wider text-muted-foreground">
           Update Group Booking Status:
         </Label>
         <Select

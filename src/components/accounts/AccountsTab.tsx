@@ -144,7 +144,7 @@ function AccountSortSelect({
     <div className="flex items-center gap-1.5">
       <ArrowUpDown className="h-3.5 w-3.5 text-muted-foreground shrink-0 hidden sm:block" />
       <Select value={value} onValueChange={(val) => onChange(val as AccountSortOption)}>
-        <SelectTrigger className="h-8 text-xs w-[150px] sm:w-[210px] bg-background/80 hover:bg-background border-border/80">
+        <SelectTrigger className="h-control-sm text-body-sm w-[150px] sm:w-[210px] bg-background border-border-strong">
           <SelectValue placeholder="Sort by..." />
         </SelectTrigger>
         <SelectContent>
@@ -526,25 +526,25 @@ function AccountsManager({ searchQuery, takenFilter }: { searchQuery: string; ta
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.1 }}
       >
-        <div className="flex flex-wrap items-center gap-4 text-sm">
-          <div className="flex items-center gap-2 bg-muted/50 px-3 py-1.5 rounded-full">
+        <div className="flex flex-wrap items-center gap-4 text-body-sm">
+          <div className="flex items-center gap-2 rounded-lg bg-secondary px-3 py-1.5">
             <CreditCard className="h-4 w-4 text-primary" />
-            <span className="text-muted-foreground">Total Accounts:</span>
-            <span className="font-semibold text-foreground">{totalAccounts}</span>
-            <span className="text-xs text-muted-foreground border-l border-border/60 pl-2.5 ml-1 flex items-center gap-2">
-              <span className="text-emerald-500 font-medium">{verifiedTotalCount} Verified</span>
+            <span className="text-secondary-foreground">Total Accounts:</span>
+            <span className="font-semibold tabular-nums text-foreground">{totalAccounts}</span>
+            <span className="text-caption text-muted-foreground border-l border-border-strong pl-2.5 ml-1 flex items-center gap-2">
+              <span className="text-success font-medium tabular-nums">{verifiedTotalCount} Verified</span>
               <span>•</span>
-              <span className="text-amber-500 font-medium">{nonVerifiedTotalCount} Non-Verified</span>
+              <span className="text-warning font-medium tabular-nums">{nonVerifiedTotalCount} Non-Verified</span>
             </span>
           </div>
-          <div className="flex items-center gap-2 bg-muted/50 px-3 py-1.5 rounded-full">
+          <div className="flex items-center gap-2 rounded-lg bg-secondary px-3 py-1.5">
             <Wallet className="h-4 w-4 text-primary" />
-            <span className="text-muted-foreground">Total Wallet:</span>
-            <span className="font-semibold text-foreground">₹{totalWalletAmount.toFixed(2)}</span>
+            <span className="text-secondary-foreground">Total Wallet:</span>
+            <span className="font-mono font-semibold tabular-nums text-foreground">₹{totalWalletAmount.toFixed(2)}</span>
           </div>
         </div>
         {!showAddForm && (
-          <Button onClick={() => setShowAddForm(true)} className="rounded-full">
+          <Button onClick={() => setShowAddForm(true)}>
             <Plus className="mr-2 h-4 w-4" /> Add Account
           </Button>
         )}
@@ -643,8 +643,8 @@ function AccountsManager({ searchQuery, takenFilter }: { searchQuery: string; ta
       {/* Account Collapsible Groups */}
       <div className="space-y-6">
         {/* Verified Accounts Group */}
-        <div className="rounded-xl border border-border/60 bg-card/40 overflow-hidden shadow-sm transition-all duration-200 hover:border-border">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 bg-muted/30">
+        <div className="overflow-hidden rounded-lg border border-border bg-card shadow-elevation-1 transition-colors duration-200 hover:border-border-strong">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 bg-secondary/60">
             <div
               role="button"
               tabIndex={0}
@@ -655,25 +655,25 @@ function AccountsManager({ searchQuery, takenFilter }: { searchQuery: string; ta
                   setIsVerifiedOpen(prev => !prev);
                 }
               }}
-              className="flex items-center justify-between flex-1 cursor-pointer select-none group/title focus:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-lg p-1 -m-1"
+              className="flex items-center justify-between flex-1 cursor-pointer select-none group/title focus:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-md p-1 -m-1"
             >
               <div className="flex items-center gap-3">
-                <div className="p-2 rounded-lg bg-emerald-500/10 text-emerald-500 border border-emerald-500/20">
+                <div className="p-2 rounded-md bg-success/10 text-success border border-success/20">
                   <ShieldCheck className="h-5 w-5" />
                 </div>
                 <div>
-                  <h3 className="font-semibold text-foreground flex items-center gap-2 text-base group-hover/title:text-primary transition-colors">
+                  <h3 className="font-semibold text-foreground flex items-center gap-2 text-body group-hover/title:text-primary transition-colors">
                     Verified Accounts
-                    <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+                    <span className="text-caption font-semibold px-2 py-0.5 rounded-sm bg-success/10 text-success border border-success/20 tabular-nums">
                       {verifiedAccounts.length}
                     </span>
                   </h3>
-                  <p className="text-xs text-muted-foreground">
+                  <p className="text-caption text-muted-foreground">
                     Verified IRCTC Accounts
                   </p>
                 </div>
               </div>
-              <div className="flex items-center gap-2 text-xs text-muted-foreground font-medium sm:ml-4">
+              <div className="flex items-center gap-2 text-caption text-muted-foreground font-medium sm:ml-4">
                 <span className="hidden md:inline">{isVerifiedOpen ? "Collapse" : "Expand"}</span>
                 <ChevronDown
                   className={cn(
@@ -683,7 +683,7 @@ function AccountsManager({ searchQuery, takenFilter }: { searchQuery: string; ta
                 />
               </div>
             </div>
-            <div className="flex items-center justify-end border-t sm:border-t-0 pt-2 sm:pt-0 border-border/40 shrink-0">
+            <div className="flex items-center justify-end border-t sm:border-t-0 pt-2 sm:pt-0 border-border shrink-0">
               <AccountSortSelect value={verifiedSort} onChange={setVerifiedSort} />
             </div>
           </div>
@@ -697,7 +697,7 @@ function AccountsManager({ searchQuery, takenFilter }: { searchQuery: string; ta
                 transition={{ duration: 0.25, ease: "easeInOut" }}
                 className="overflow-hidden"
               >
-                <div className="p-4 border-t border-border/40">
+                <div className="p-4 border-t border-border">
                   {verifiedAccounts.length > 0 ? (
                     <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
                       {verifiedAccounts.map((account, index) => {
@@ -742,8 +742,8 @@ function AccountsManager({ searchQuery, takenFilter }: { searchQuery: string; ta
         </div>
 
         {/* Non-Verified Accounts Group */}
-        <div className="rounded-xl border border-border/60 bg-card/40 overflow-hidden shadow-sm transition-all duration-200 hover:border-border">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 bg-muted/30">
+        <div className="overflow-hidden rounded-lg border border-border bg-card shadow-elevation-1 transition-colors duration-200 hover:border-border-strong">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 bg-secondary/60">
             <div
               role="button"
               tabIndex={0}
@@ -754,25 +754,25 @@ function AccountsManager({ searchQuery, takenFilter }: { searchQuery: string; ta
                   setIsNonVerifiedOpen(prev => !prev);
                 }
               }}
-              className="flex items-center justify-between flex-1 cursor-pointer select-none group/title focus:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-lg p-1 -m-1"
+              className="flex items-center justify-between flex-1 cursor-pointer select-none group/title focus:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-md p-1 -m-1"
             >
               <div className="flex items-center gap-3">
-                <div className="p-2 rounded-lg bg-amber-500/10 text-amber-500 border border-amber-500/20">
+                <div className="p-2 rounded-md bg-warning/10 text-warning border border-warning/20">
                   <ShieldAlert className="h-5 w-5" />
                 </div>
                 <div>
-                  <h3 className="font-semibold text-foreground flex items-center gap-2 text-base group-hover/title:text-primary transition-colors">
+                  <h3 className="font-semibold text-foreground flex items-center gap-2 text-body group-hover/title:text-primary transition-colors">
                     Non-Verified Accounts
-                    <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/20">
+                    <span className="text-caption font-semibold px-2 py-0.5 rounded-sm bg-warning/10 text-warning border border-warning/20 tabular-nums">
                       {nonVerifiedAccounts.length}
                     </span>
                   </h3>
-                  <p className="text-xs text-muted-foreground">
+                  <p className="text-caption text-muted-foreground">
                     Accounts pending verification
                   </p>
                 </div>
               </div>
-              <div className="flex items-center gap-2 text-xs text-muted-foreground font-medium sm:ml-4">
+              <div className="flex items-center gap-2 text-caption text-muted-foreground font-medium sm:ml-4">
                 <span className="hidden md:inline">{isNonVerifiedOpen ? "Collapse" : "Expand"}</span>
                 <ChevronDown
                   className={cn(
@@ -782,7 +782,7 @@ function AccountsManager({ searchQuery, takenFilter }: { searchQuery: string; ta
                 />
               </div>
             </div>
-            <div className="flex items-center justify-end border-t sm:border-t-0 pt-2 sm:pt-0 border-border/40 shrink-0">
+            <div className="flex items-center justify-end border-t sm:border-t-0 pt-2 sm:pt-0 border-border shrink-0">
               <AccountSortSelect value={nonVerifiedSort} onChange={setNonVerifiedSort} />
             </div>
           </div>
@@ -796,7 +796,7 @@ function AccountsManager({ searchQuery, takenFilter }: { searchQuery: string; ta
                 transition={{ duration: 0.25, ease: "easeInOut" }}
                 className="overflow-hidden"
               >
-                <div className="p-4 border-t border-border/40">
+                <div className="p-4 border-t border-border">
                   {nonVerifiedAccounts.length > 0 ? (
                     <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
                       {nonVerifiedAccounts.map((account, index) => {
@@ -871,26 +871,25 @@ function AccountsManager({ searchQuery, takenFilter }: { searchQuery: string; ta
               Add or deduct money from your IRCTC wallet balance. Use a negative amount (e.g. -500) to deduct.
             </DialogDescription>
           </DialogHeader>
-          <div className="grid gap-4 py-4">
-            <div className="grid grid-cols-4 items-center gap-4">
-              <Label className="text-right">Current Balance</Label>
-              <div className="col-span-3">₹{accountToTopUp?.walletAmount.toFixed(2)}</div>
+          <div className="grid gap-3 py-2">
+            <div className="grid grid-cols-[7rem_minmax(0,1fr)] items-center gap-x-4">
+              <Label className="text-secondary-foreground">Current Balance</Label>
+              <div className="font-mono text-body-sm tabular-nums text-foreground">₹{accountToTopUp?.walletAmount.toFixed(2)}</div>
             </div>
-            <div className="grid grid-cols-4 items-center gap-4">
-              <Label htmlFor="amount" className="text-right">Amount</Label>
+            <div className="grid grid-cols-[7rem_minmax(0,1fr)] items-center gap-x-4">
+              <Label htmlFor="amount">Amount</Label>
               <Input
                 id="amount"
                 type="number"
                 value={topUpAmount}
                 onChange={(e) => setTopUpAmount(e.target.value)}
-                className="col-span-3"
                 placeholder="e.g. 500 or -500"
                 step="0.01"
               />
             </div>
-            <div className="grid grid-cols-4 items-center gap-4">
-              <Label className="text-right font-bold">New Total</Label>
-              <div className={`col-span-3 font-bold ${(Number(topUpAmount) || 0) < 0 ? 'text-destructive' : ''}`}>
+            <div className="grid grid-cols-[7rem_minmax(0,1fr)] items-center gap-x-4 border-t border-border pt-3">
+              <Label className="font-semibold text-foreground">New Total</Label>
+              <div className={`font-mono text-body-sm font-semibold tabular-nums ${(Number(topUpAmount) || 0) < 0 ? 'text-destructive' : 'text-foreground'}`}>
                 ₹{((accountToTopUp?.walletAmount || 0) + (Number(topUpAmount) || 0)).toFixed(2)}
               </div>
             </div>
@@ -1393,8 +1392,8 @@ function HandlersManager({ searchQuery }: { searchQuery: string }) {
   return (
     <div className="space-y-8">
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-        <div className="text-sm text-muted-foreground">
-          Total Handlers: <span className="font-medium text-foreground">{handlers.length}</span>
+        <div className="text-body-sm text-muted-foreground">
+          Total Handlers: <span className="font-medium tabular-nums text-foreground">{handlers.length}</span>
         </div>
         <div className="flex items-center gap-2 flex-wrap">
           {handlers.length > 0 && (
@@ -1626,11 +1625,11 @@ function HandlersManager({ searchQuery }: { searchQuery: string }) {
                         "flex flex-col items-start p-3 rounded-lg border text-left transition-colors",
                         paymentType === "settlement"
                           ? "border-primary bg-primary/10 text-foreground ring-1 ring-primary"
-                          : "border-border hover:bg-muted/50 text-muted-foreground"
+                          : "border-border hover:bg-accent text-muted-foreground"
                       )}
                     >
-                      <span className="font-semibold text-sm text-foreground">Settlement</span>
-                      <span className="text-[11px] mt-0.5 leading-snug">
+                      <span className="font-semibold text-body-sm text-foreground">Settlement</span>
+                      <span className="text-caption mt-0.5 leading-snug">
                         Repaid money to handler (Cash / Bank / UPI)
                       </span>
                     </button>
@@ -1645,11 +1644,11 @@ function HandlersManager({ searchQuery }: { searchQuery: string }) {
                         "flex flex-col items-start p-3 rounded-lg border text-left transition-colors",
                         paymentType === "na"
                           ? "border-primary bg-primary/10 text-foreground ring-1 ring-primary"
-                          : "border-border hover:bg-muted/50 text-muted-foreground"
+                          : "border-border hover:bg-accent text-muted-foreground"
                       )}
                     >
-                      <span className="font-semibold text-sm text-foreground">NA (Not Applicable)</span>
-                      <span className="text-[11px] mt-0.5 leading-snug">
+                      <span className="font-semibold text-body-sm text-foreground">NA (Not Applicable)</span>
+                      <span className="text-caption mt-0.5 leading-snug">
                         Pre-loaded wallet funded by business
                       </span>
                     </button>
@@ -1660,8 +1659,8 @@ function HandlersManager({ searchQuery }: { searchQuery: string }) {
                 <div className="space-y-2">
                   <div className="flex justify-between items-center">
                     <Label htmlFor="payment-amount">Amount (₹)</Label>
-                    <span className="text-xs text-muted-foreground">
-                      Current Balance: ₹{currentBalance.toFixed(2)}
+                    <span className="text-caption text-muted-foreground">
+                      Current Balance: <span className="font-mono tabular-nums">₹{currentBalance.toFixed(2)}</span>
                     </span>
                   </div>
                   <Input
@@ -1674,13 +1673,13 @@ function HandlersManager({ searchQuery }: { searchQuery: string }) {
                     required
                     disabled={isRecordingPayment}
                   />
-                  <div className="flex justify-between items-center text-[11px] text-muted-foreground">
+                  <div className="flex justify-between items-center text-caption text-muted-foreground">
                     {paymentType === "na" ? (
                       (() => {
                         const unadjustedWallet = Math.max(0, walletTotal - (handlerForPayment.naAmount ?? 0));
                         return unadjustedWallet > 0 ? (
                           <>
-                            <span>Unadjusted wallet: ₹{unadjustedWallet.toFixed(2)}</span>
+                            <span>Unadjusted wallet: <span className="font-mono tabular-nums">₹{unadjustedWallet.toFixed(2)}</span></span>
                             <button
                               type="button"
                               onClick={() => setPaymentAmount(unadjustedWallet.toFixed(2))}
@@ -1696,7 +1695,7 @@ function HandlersManager({ searchQuery }: { searchQuery: string }) {
                     ) : (
                       currentBalance > 0 && (
                         <>
-                          <span>Owed balance: ₹{currentBalance.toFixed(2)}</span>
+                          <span>Owed balance: <span className="font-mono tabular-nums">₹{currentBalance.toFixed(2)}</span></span>
                           <button
                             type="button"
                             onClick={() => setPaymentAmount(currentBalance.toFixed(2))}
@@ -1740,23 +1739,23 @@ function HandlersManager({ searchQuery }: { searchQuery: string }) {
                 </div>
 
                 {/* Balance preview */}
-                <div className="rounded-md bg-muted/50 p-3 space-y-1.5 text-xs">
+                <div className="rounded-lg bg-secondary p-3 space-y-1.5 text-caption">
                   <div className="flex justify-between">
-                    <span className="text-muted-foreground">Current Balance:</span>
-                    <span className={`font-medium ${currentBalance > 0 ? 'text-destructive' : currentBalance < 0 ? 'text-emerald-500 dark:text-emerald-400' : ''}`}>
+                    <span className="text-secondary-foreground">Current Balance:</span>
+                    <span className={`font-mono font-medium tabular-nums ${currentBalance > 0 ? 'text-destructive' : currentBalance < 0 ? 'text-success' : 'text-foreground'}`}>
                       ₹{Math.abs(currentBalance).toFixed(2)}
                       {currentBalance > 0 ? " (Due)" : currentBalance < 0 ? " (Credit)" : ""}
                     </span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-muted-foreground">
+                    <span className="text-secondary-foreground">
                       Deduction ({paymentType === "settlement" ? "Settlement" : "NA"}):
                     </span>
-                    <span className="text-destructive font-medium">-₹{entered.toFixed(2)}</span>
+                    <span className="font-mono font-medium tabular-nums text-destructive">-₹{entered.toFixed(2)}</span>
                   </div>
-                  <div className="flex justify-between pt-1 border-t font-semibold">
+                  <div className="flex justify-between pt-1 border-t border-border font-semibold">
                     <span>New Balance:</span>
-                    <span className={newBalance > 0 ? "text-destructive" : newBalance < 0 ? "text-emerald-500 dark:text-emerald-400" : ""}>
+                    <span className={`font-mono tabular-nums ${newBalance > 0 ? "text-destructive" : newBalance < 0 ? "text-success" : "text-foreground"}`}>
                       ₹{Math.abs(newBalance).toFixed(2)}
                       {newBalance > 0 ? " (Due)" : newBalance < 0 ? " (Credit)" : ""}
                     </span>
@@ -1798,18 +1797,18 @@ function HandlersManager({ searchQuery }: { searchQuery: string }) {
             return (
               <div className="space-y-4 py-2">
                 {/* Summary bar */}
-                <div className="grid grid-cols-3 gap-2 p-2.5 rounded-lg bg-muted/40 border text-center text-xs">
+                <div className="grid grid-cols-3 gap-2 p-2.5 rounded-lg bg-secondary border border-border text-center text-caption">
                   <div>
                     <div className="text-muted-foreground">Settled</div>
-                    <div className="font-semibold text-sm">₹{(handlerForHistory.settledAmount ?? 0).toFixed(2)}</div>
+                    <div className="font-mono font-semibold text-body-sm tabular-nums text-foreground">₹{(handlerForHistory.settledAmount ?? 0).toFixed(2)}</div>
                   </div>
                   <div>
                     <div className="text-muted-foreground">NA (Wallet)</div>
-                    <div className="font-semibold text-sm">₹{(handlerForHistory.naAmount ?? 0).toFixed(2)}</div>
+                    <div className="font-mono font-semibold text-body-sm tabular-nums text-foreground">₹{(handlerForHistory.naAmount ?? 0).toFixed(2)}</div>
                   </div>
                   <div>
                     <div className="text-muted-foreground">Total Deductions</div>
-                    <div className="font-semibold text-sm text-primary">
+                    <div className="font-mono font-semibold text-body-sm tabular-nums text-primary">
                       ₹{((handlerForHistory.settledAmount ?? 0) + (handlerForHistory.naAmount ?? 0)).toFixed(2)}
                     </div>
                   </div>
@@ -1818,41 +1817,41 @@ function HandlersManager({ searchQuery }: { searchQuery: string }) {
                 {/* Transactions list */}
                 <div className="max-h-72 overflow-y-auto space-y-2 pr-1">
                   {payments.length === 0 ? (
-                    <div className="text-center py-6 text-sm text-muted-foreground">
+                    <div className="text-center py-6 text-body-sm text-muted-foreground">
                       No payment transactions recorded yet.
                     </div>
                   ) : (
                     payments.map((payment) => (
                       <div
                         key={payment.id}
-                        className="flex items-center justify-between p-2.5 rounded-lg border bg-card hover:bg-muted/30 transition-colors text-xs"
+                        className="flex items-center justify-between gap-3 p-2.5 rounded-lg border border-border bg-card hover:bg-accent transition-colors text-caption"
                       >
-                        <div className="space-y-1">
-                          <div className="flex items-center gap-2">
+                        <div className="min-w-0 space-y-1">
+                          <div className="flex flex-wrap items-center gap-2">
                             <Badge
                               variant={payment.type === "settlement" ? "default" : "secondary"}
-                              className="text-[10px] px-1.5 py-0"
+                              className="text-caption px-1.5 py-0"
                             >
                               {payment.type === "settlement" ? "Settlement" : "NA (Wallet Loaded)"}
                             </Badge>
-                            <span className="text-muted-foreground">
+                            <span className="text-muted-foreground tabular-nums">
                               {payment.date
                                 ? new Date(`${payment.date}T00:00:00`).toLocaleDateString()
                                 : new Date(payment.createdAt).toLocaleDateString()}
                             </span>
                           </div>
                           {payment.notes && (
-                            <p className="text-muted-foreground italic pl-0.5">{payment.notes}</p>
+                            <p className="text-muted-foreground italic pl-0.5 break-words">{payment.notes}</p>
                           )}
                         </div>
-                        <div className="flex items-center gap-3">
-                          <span className="font-semibold text-sm">
+                        <div className="flex shrink-0 items-center gap-3">
+                          <span className="font-mono font-semibold text-body-sm tabular-nums text-foreground">
                             ₹{payment.amount.toFixed(2)}
                           </span>
                           <Button
                             variant="ghost"
                             size="icon"
-                            className="h-7 w-7 text-muted-foreground hover:text-destructive"
+                            className="h-control-sm w-control-sm text-muted-foreground hover:text-destructive"
                             onClick={() => handleDeletePayment(payment.id)}
                             disabled={deletingPaymentId === payment.id}
                             title="Delete transaction"
@@ -1870,7 +1869,7 @@ function HandlersManager({ searchQuery }: { searchQuery: string }) {
                 </div>
 
                 <DialogFooter className="sm:justify-between items-center pt-2">
-                  <span className="text-xs text-muted-foreground">
+                  <span className="text-caption text-muted-foreground">
                     {payments.length} transaction{payments.length === 1 ? "" : "s"}
                   </span>
                   <Button variant="outline" onClick={() => setHandlerForHistory(null)}>
@@ -1922,7 +1921,7 @@ export function AccountsTab() {
         </div>
         {activeTab === "accounts" && (
           <Select value={takenFilter} onValueChange={(val) => setTakenFilter(val as TakenFilter)}>
-            <SelectTrigger className="h-10 w-[130px] shrink-0 bg-background focus:ring-0 focus:ring-offset-0 focus:outline-none focus-visible:ring-0 focus-visible:ring-offset-0 focus-visible:outline-none">
+            <SelectTrigger className="h-control w-[130px] shrink-0 bg-background">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>

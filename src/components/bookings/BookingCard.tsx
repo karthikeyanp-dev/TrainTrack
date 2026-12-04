@@ -7,6 +7,14 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { StatusBadge } from "./StatusBadge";
+import {
+  getBadgeContainerClasses,
+  getCardBackgroundClasses,
+  getClassColorClass,
+  getCompactClassDisplay,
+  getTypeChar,
+  getTypeColorClass,
+} from "./bookingAppearance";
 import { CalendarDays, Users, AlertTriangle, CheckCircle2, XCircle, Info, UserX, Trash2, Edit3, Share2, Train, Clock, Copy, MessageSquare, Check, X, CreditCard, ArrowRight, Sparkles, Hourglass } from "lucide-react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { updateBookingStatus, deleteBooking, getBookingRecordByBookingId, deleteBookingRecord, updateBookingPaymentTracking, clearBookingCancellations } from "@/lib/firestoreClient";
@@ -79,8 +87,6 @@ function getStatusIcon(status: BookingStatus) {
 }
 
 export function BookingCard({ booking, isRefundMode = false, selectionMode = false, isSelected = false, onToggleSelection, hideActions = false, hideSharedDetails = false }: BookingCardProps) {
-  const labelHighlightStyle = { color: '#AB945E', fontWeight: 700 };
-  const sourceDestStyle = { color: '#dfa92a', fontWeight: 700 };
   const queryClient = useQueryClient();
   const { toast } = useToast();
   const router = useRouter();
@@ -147,7 +153,7 @@ export function BookingCard({ booking, isRefundMode = false, selectionMode = fal
     if (match) {
       return (
         <span className="font-semibold text-foreground">
-          {match[1]} <span className="text-amber-500 dark:text-amber-400 font-bold">{match[2].trim()}</span>
+          {match[1]} <span className="text-route font-bold">{match[2].trim()}</span>
         </span>
       );
     }
@@ -490,99 +496,25 @@ ${booking.remarks ? `Remarks: ${booking.remarks}` : ''}${preparedAccountsText}
     }
   };
 
-  // Create compact display format for train class
-  const getCompactClassDisplay = (classType: string): string => {
-    const classMap: Record<string, string> = {
-      "CC (Veg)": "CC-V",
-      "CC (Non Veg)": "CC-NV",
-      "CC (No Food)": "CC-NF",
-      "CC": "CC",
-    };
-    return classMap[classType] || classType;
-  };
-
-  // Color styling for classnames (e.g. 3A in purple, 2A in sky blue, SL in green, 2S in lightgreen)
-  const getClassColorClass = (classType: string): string => {
-    if (classType.startsWith('3A')) return 'text-purple-600 dark:text-purple-400';
-    if (classType.startsWith('2A')) return 'text-sky-600 dark:text-sky-400';
-    if (classType === 'SL') return 'text-emerald-600 dark:text-emerald-400';
-    if (classType === '2S') return 'text-lime-600 dark:text-lime-400';
-    if (classType.startsWith('1A')) return 'text-rose-600 dark:text-rose-400';
-    if (classType.startsWith('3E')) return 'text-teal-600 dark:text-teal-400';
-    if (classType.startsWith('EC')) return 'text-orange-600 dark:text-orange-400';
-    if (classType.startsWith('CC')) return 'text-cyan-600 dark:text-cyan-400';
-    if (classType === 'UR') return 'text-slate-600 dark:text-slate-400';
-    return 'text-foreground';
-  };
-
-  // Color styling for booking type (G in amber, T in blue/purple for AC, T in green for SL)
-  const getTypeColorClass = (bookingType: string, classType: string): string => {
-    const isGeneral = ['General', 'Regular'].includes(String(bookingType));
-    if (isGeneral) {
-      return 'text-amber-700 dark:text-amber-400';
-    }
-
-    const isSL = ['SL', 'UR', '2S'].includes(classType);
-    if (isSL) {
-      return 'text-emerald-600 dark:text-emerald-400';
-    }
-
-    // Tatkal AC
-    return 'text-primary dark:text-indigo-400';
-  };
-
-  // Container border and background for the class badge
-  const getBadgeContainerClasses = (bookingType: string, classType: string): string => {
-    const isGeneral = ['General', 'Regular'].includes(String(bookingType));
-    if (isGeneral) {
-      return 'border-amber-500/30 bg-amber-500/10 dark:bg-amber-950/20';
-    }
-
-    const isSL = ['SL', 'UR', '2S'].includes(classType);
-    if (isSL) {
-      return 'border-emerald-500/30 bg-emerald-500/10 dark:bg-emerald-950/20';
-    }
-
-    return 'border-primary/30 bg-primary/10 dark:bg-primary/20';
-  };
-
-  // Determine card background tint based on booking category
-  const getBookingCardBackgroundClasses = (bookingType: string, classType: string): string => {
-    const isGeneral = ['General', 'Regular'].includes(String(bookingType));
-    const isSL = ['SL', 'UR', '2S'].includes(classType);
-
-    if (isGeneral) {
-      return "border-2 bg-amber-50/80 border-amber-300 dark:bg-amber-950/30 dark:border-amber-700/50";
-    }
-
-    if (isSL) {
-      return "border-2 bg-green-50/80 border-green-300 dark:bg-green-950/30 dark:border-green-700/50";
-    }
-
-    // Tatkal AC
-    return "border-2 bg-blue-50/80 border-blue-300 dark:bg-blue-950/30 dark:border-blue-700/50";
-  };
-
   const compactClass = getCompactClassDisplay(booking.classType);
-  const typeChar = ['General', 'Regular'].includes(String(booking.bookingType)) ? 'G' : 'T';
+  const typeChar = getTypeChar(booking.bookingType);
   const displayClass = `${typeChar}-${compactClass}`;
   const typeColorClass = getTypeColorClass(booking.bookingType, booking.classType);
   const classColorClass = getClassColorClass(booking.classType);
   const badgeContainerClasses = getBadgeContainerClasses(booking.bookingType, booking.classType);
 
   // Background tint based on booking type and class for quick visual identification
-  const bookingCardBg = getBookingCardBackgroundClasses(booking.bookingType, booking.classType);
+  const bookingCardBg = getCardBackgroundClasses(booking.bookingType, booking.classType);
 
   return (
     <motion.div
       className="h-full min-w-0"
-      initial={{ opacity: 0, y: 20 }}
+      initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
-      whileHover={{ y: -2 }}
       transition={{ duration: 0.2 }}
     >
       <Card className={cn(
-        "w-full h-full min-w-0 overflow-hidden shadow-md hover:shadow-lg transition-shadow duration-200 flex flex-col relative",
+        "w-full h-full min-w-0 overflow-hidden shadow-elevation-1 hover:shadow-elevation-2 transition-shadow duration-200 flex flex-col relative",
         bookingCardBg,
         isSelected && "ring-2 ring-primary border-primary"
       )}>
@@ -605,7 +537,10 @@ ${booking.remarks ? `Remarks: ${booking.remarks}` : ''}${preparedAccountsText}
                     disabled={statusUpdateMutation.isPending}
                     name={`status-select-${booking.id}`}
                   >
-                    <SelectTrigger className="w-auto h-auto p-0 border-0 bg-transparent shadow-none hover:opacity-85 focus:ring-0 focus:ring-offset-0 cursor-pointer gap-1 rounded-full [&>svg]:opacity-70 [&>svg]:h-3.5 [&>svg]:w-3.5">
+                    <SelectTrigger
+                      className="w-auto h-auto p-0 border-0 bg-transparent shadow-none hover:opacity-85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background cursor-pointer gap-1 rounded-full [&>svg]:opacity-70 [&>svg]:h-3.5 [&>svg]:w-3.5"
+                      aria-label={`Change booking status, currently ${booking.status}`}
+                    >
                       <div className="inline-flex items-center">
                         <StatusBadge status={booking.status} size="sm" />
                       </div>
@@ -662,20 +597,26 @@ ${booking.remarks ? `Remarks: ${booking.remarks}` : ''}${preparedAccountsText}
               </div>
 
               {/* First row: Source-Destination with Arrow */}
-              <div className="flex min-h-7 items-center gap-2 pr-28 flex-wrap sm:flex-nowrap">
-                <CardTitle className="text-xl sm:text-2xl font-bold flex-shrink-0 tracking-tight">
-                  <span style={sourceDestStyle}>{booking.source.toUpperCase()}</span>
+              <div className="flex min-h-7 items-center gap-2 pr-32 sm:pr-36 flex-wrap">
+                <CardTitle className="text-xl sm:text-2xl font-bold min-w-0 max-w-full break-words tracking-tight">
+                  <span className="text-route font-booking-route">{booking.source.toUpperCase()}</span>
                 </CardTitle>
-                <ArrowRight className="h-4 w-4 sm:h-5 sm:w-5 text-muted-foreground flex-shrink-0" />
-                <CardTitle className="text-xl sm:text-2xl font-bold flex-shrink-0 tracking-tight">
-                  <span style={sourceDestStyle}>{booking.destination.toUpperCase()}</span>
-                </CardTitle>
+                <div className="flex min-w-0 items-center gap-2">
+                  <ArrowRight className="h-4 w-4 sm:h-5 sm:w-5 text-muted-foreground flex-shrink-0" />
+                  <CardTitle className="text-xl sm:text-2xl font-bold min-w-0 max-w-full break-words tracking-tight">
+                    <span className="text-route font-booking-route">{booking.destination.toUpperCase()}</span>
+                  </CardTitle>
+                </div>
               </div>
 
               {/* Second row: For userName and Class display */}
               <div className="flex justify-between items-center gap-2 pt-0.5">
                 <CardDescription className="flex-1 min-w-0 text-xs sm:text-sm">
-                  For <span className="font-bold text-foreground">{booking.userName}</span>
+                  {booking.userName && (
+                    <>
+                      For <span className="font-bold text-foreground">{booking.userName}</span>
+                    </>
+                  )}
                   {booking.groupId && (
                     <span className="ml-1.5 inline-flex items-center rounded-full border px-1.5 py-0.2 text-[10px] sm:text-xs font-semibold border-transparent bg-secondary text-secondary-foreground">
                       Grouped
@@ -700,7 +641,7 @@ ${booking.remarks ? `Remarks: ${booking.remarks}` : ''}${preparedAccountsText}
                     title={`${booking.bookingType} - ${booking.classType}`}
                   >
                     <span className={typeColorClass}>{typeChar}</span>
-                    <span className="text-muted-foreground/60 mx-0.5 font-medium">-</span>
+                    <span className="text-muted-foreground mx-0.5 font-medium">-</span>
                     <span className={classColorClass}>{compactClass}</span>
                   </span>
                   {booking.classType.includes("(") && (
@@ -714,12 +655,12 @@ ${booking.remarks ? `Remarks: ${booking.remarks}` : ''}${preparedAccountsText}
           </div>
         </CardHeader>
         <CardContent className="px-3.5 sm:px-5 py-2 space-y-3 text-sm flex-grow min-w-0">
-          <div className="my-1 rounded-xl border border-slate-300/80 dark:border-slate-700/90 bg-white/60 dark:bg-slate-900/50 px-2.5 py-3 sm:px-3 sm:py-3.5 space-y-2 shadow-xs">
+          <div className="my-1 rounded-lg border border-border bg-card/80 px-2.5 py-3 sm:px-3 sm:py-3.5 space-y-2 shadow-elevation-1">
             {/* Journey, Book By, Train, Upgrade & Remarks Strip - Left aligned */}
-            <div className="grid grid-cols-1 divide-y divide-slate-200/60 dark:divide-slate-800/60 rounded-xl bg-slate-50/70 dark:bg-slate-800/40 border border-slate-200/60 dark:border-slate-800/60 overflow-hidden text-xs py-2">
+            <div className="grid grid-cols-1 divide-y divide-border/60 rounded-lg bg-muted/50 border border-border overflow-hidden text-xs py-2">
               {/* Journey Date */}
               <div className="flex items-center gap-1.5 px-3 py-1 min-w-0">
-                <div className="p-1 rounded-md bg-amber-500/10 text-amber-500/80 dark:text-amber-400/80 shrink-0">
+                <div className="p-1 rounded-md bg-route/10 text-route shrink-0">
                   <CalendarDays className="h-3.5 w-3.5" />
                 </div>
                 <span className="text-[11px] font-bold tracking-wider text-muted-foreground uppercase w-[68px] shrink-0">JOURNEY</span>
@@ -730,7 +671,7 @@ ${booking.remarks ? `Remarks: ${booking.remarks}` : ''}${preparedAccountsText}
 
               {/* Book By Date */}
               <div className="flex items-center gap-1.5 px-3 py-1 min-w-0">
-                <div className="p-1 rounded-md bg-amber-500/10 text-amber-500/80 dark:text-amber-400/80 shrink-0">
+                <div className="p-1 rounded-md bg-route/10 text-route shrink-0">
                   <Clock className="h-3.5 w-3.5" />
                 </div>
                 <span className="text-[11px] font-bold tracking-wider text-muted-foreground uppercase w-[68px] shrink-0">BOOK BY</span>
@@ -742,7 +683,7 @@ ${booking.remarks ? `Remarks: ${booking.remarks}` : ''}${preparedAccountsText}
               {/* Train (Preference removed) */}
               {booking.trainPreference && (
                 <div className="flex items-center gap-1.5 px-3 py-1 min-w-0">
-                  <div className="p-1 rounded-md bg-amber-500/10 text-amber-500/80 dark:text-amber-400/80 shrink-0">
+                  <div className="p-1 rounded-md bg-route/10 text-route shrink-0">
                     <Train className="h-3.5 w-3.5" />
                   </div>
                   <span className="text-[11px] font-bold tracking-wider text-muted-foreground uppercase w-[68px] shrink-0">TRAIN</span>
@@ -755,7 +696,7 @@ ${booking.remarks ? `Remarks: ${booking.remarks}` : ''}${preparedAccountsText}
               {/* Upgrade (Preference removed) */}
               {booking.upgradePreferred && (
                 <div className="flex items-center gap-1.5 px-3 py-1 min-w-0">
-                  <div className="p-1 rounded-md bg-amber-500/10 text-amber-500/80 dark:text-amber-400/80 shrink-0">
+                  <div className="p-1 rounded-md bg-route/10 text-route shrink-0">
                     <Sparkles className="h-3.5 w-3.5" />
                   </div>
                   <span className="text-[11px] font-bold tracking-wider text-muted-foreground uppercase w-[68px] shrink-0">UPGRADE</span>
@@ -769,7 +710,7 @@ ${booking.remarks ? `Remarks: ${booking.remarks}` : ''}${preparedAccountsText}
               {/* Remarks */}
               {booking.remarks && (
                 <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1 px-3 py-1 min-w-0">
-                  <div className="p-1 rounded-md bg-amber-500/10 text-amber-500/80 dark:text-amber-400/80 shrink-0">
+                  <div className="p-1 rounded-md bg-route/10 text-route shrink-0">
                     <MessageSquare className="h-3.5 w-3.5" />
                   </div>
                   <span className="text-[11px] font-bold tracking-wider text-muted-foreground uppercase w-[68px] shrink-0 leading-5">REMARKS</span>
@@ -781,9 +722,9 @@ ${booking.remarks ? `Remarks: ${booking.remarks}` : ''}${preparedAccountsText}
             </div>
 
             {/* Passengers */}
-            <div className="rounded-xl bg-slate-50/70 dark:bg-slate-800/40 border border-slate-200/60 dark:border-slate-800/60 px-3 py-2 text-xs">
+            <div className="rounded-lg bg-muted/50 border border-border px-3 py-2 text-xs">
               <div className="flex items-center gap-1.5 min-w-0">
-                <div className="p-1 rounded-md bg-amber-500/10 text-amber-500/80 dark:text-amber-400/80 shrink-0">
+                <div className="p-1 rounded-md bg-route/10 text-route shrink-0">
                   <Users className="h-3.5 w-3.5" />
                 </div>
                 <div className="text-[11px] font-bold tracking-wider text-muted-foreground uppercase">
@@ -805,14 +746,14 @@ ${booking.remarks ? `Remarks: ${booking.remarks}` : ''}${preparedAccountsText}
                           {/* Wrapped details stay aligned under the name. */}
                           <div className="flex min-w-0 flex-1 items-center gap-x-1.5 gap-y-0.5 flex-wrap">
                             <span className={cn("text-foreground select-all", isCancelled && "line-through")}>{passenger.name}</span>
-                            <span className="text-muted-foreground/40 select-none">•</span>
+                            <span className="text-muted-foreground select-none">•</span>
                             <span className="text-amber-500 dark:text-amber-400">{passenger.age}</span>
-                            <span className="text-muted-foreground/40 select-none">•</span>
+                            <span className="text-muted-foreground select-none">•</span>
                             <span className="text-cyan-600 dark:text-cyan-400">{passenger.gender.toUpperCase()}</span>
                             {dob && (
                               // One click selects the whole date, ready to copy or drag into IRCTC.
                               <span
-                                className="select-all cursor-text whitespace-nowrap rounded-md border border-slate-300/80 dark:border-slate-700 bg-white/80 dark:bg-slate-900/70 px-1.5 font-mono text-[11px] sm:text-xs text-foreground"
+                                className="select-all cursor-text whitespace-nowrap rounded-md border border-border bg-card px-1.5 font-mono text-[11px] sm:text-xs text-foreground"
                                 title="Date of birth"
                               >
                                 {toDobInput(dob)}
@@ -867,7 +808,7 @@ ${booking.remarks ? `Remarks: ${booking.remarks}` : ''}${preparedAccountsText}
           {/* Prepared Accounts Accordion */}
           {!hideSharedDetails && booking.preparedAccounts && booking.preparedAccounts.length > 0 && (
             <Accordion type="single" collapsible className="w-full">
-              <AccordionItem value="accounts" className="rounded-xl border border-slate-300/80 dark:border-slate-700/90 bg-white/60 dark:bg-slate-900/50 px-3.5 shadow-xs overflow-hidden">
+              <AccordionItem value="accounts" className="rounded-lg border border-border bg-card/80 px-3.5 shadow-elevation-1 overflow-hidden">
                 <AccordionTrigger className="py-2.5 text-sm hover:no-underline">
                   <div className="flex items-center gap-2">
                     <CreditCard className="h-4 w-4 text-purple-600 dark:text-purple-400" />
@@ -882,7 +823,7 @@ ${booking.remarks ? `Remarks: ${booking.remarks}` : ''}${preparedAccountsText}
                     {booking.preparedAccounts.map((account, index) => (
                       <div
                         key={index}
-                        className="rounded-lg border border-slate-200 dark:border-slate-800 bg-white/90 dark:bg-slate-800/80 p-2.5 text-xs space-y-2 shadow-xs"
+                        className="rounded-lg border border-border bg-muted/40 p-2.5 text-xs space-y-2 shadow-elevation-1"
                       >
                         <div className="flex justify-between items-center gap-2">
                           <span className="font-semibold text-foreground/90 text-xs">
@@ -916,7 +857,7 @@ ${booking.remarks ? `Remarks: ${booking.remarks}` : ''}${preparedAccountsText}
                           </div>
                           <div className="flex items-center gap-2">
                             <span className="text-muted-foreground text-[11px] w-12 shrink-0">Pass:</span>
-                            <span className="font-mono font-medium text-foreground bg-muted/60 dark:bg-slate-900/60 px-1.5 py-0.5 rounded select-all">{account.password}</span>
+                            <span className="font-mono font-medium text-foreground bg-muted px-1.5 py-0.5 rounded select-all">{account.password}</span>
                           </div>
                           {account.handlingBy && (
                             <div className="flex items-center gap-2 pt-0.5">
@@ -936,7 +877,7 @@ ${booking.remarks ? `Remarks: ${booking.remarks}` : ''}${preparedAccountsText}
           {/* Booking Details Accordion */}
           {!hideSharedDetails && bookingRecord && (
             <Accordion type="single" collapsible className="w-full">
-              <AccordionItem value="booking-details" className="rounded-xl border border-emerald-500/30 dark:border-emerald-500/20 bg-emerald-500/[0.04] dark:bg-emerald-950/20 px-3.5 shadow-xs overflow-hidden">
+              <AccordionItem value="booking-details" className="rounded-lg border border-emerald-500/30 dark:border-emerald-500/20 bg-emerald-500/[0.04] dark:bg-emerald-950/20 px-3.5 shadow-elevation-1 overflow-hidden">
                 <AccordionTrigger className="py-2.5 text-sm hover:no-underline">
                   <div className="flex items-center gap-2">
                     <CheckCircle2 className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
@@ -950,7 +891,7 @@ ${booking.remarks ? `Remarks: ${booking.remarks}` : ''}${preparedAccountsText}
                   </div>
                 </AccordionTrigger>
                 <AccordionContent className="pt-1 pb-2.5">
-                  <div className="rounded-lg border border-emerald-500/20 bg-white/90 dark:bg-slate-900/80 p-3 pr-8 text-xs relative shadow-xs">
+                  <div className="rounded-lg border border-emerald-500/20 bg-card/90 p-3 pr-8 text-xs relative shadow-elevation-1">
                     <Button
                       variant="ghost"
                       size="icon"
@@ -983,7 +924,7 @@ ${booking.remarks ? `Remarks: ${booking.remarks}` : ''}${preparedAccountsText}
                       <div className="min-w-0 pt-2 border-t border-border/40">
                         <span className="text-muted-foreground text-[10px] font-semibold block uppercase tracking-wider">Payment Method</span>
                         <div className="mt-0.5">
-                          <span className="inline-flex items-center font-medium text-foreground px-1.5 py-0.5 rounded bg-muted/60 dark:bg-slate-800 text-[11px] border border-border/40">
+                          <span className="inline-flex items-center font-medium text-foreground px-1.5 py-0.5 rounded bg-muted text-[11px] border border-border/40">
                             {bookingRecord.methodUsed}
                           </span>
                         </div>
@@ -1025,10 +966,10 @@ ${booking.remarks ? `Remarks: ${booking.remarks}` : ''}${preparedAccountsText}
           {/* Created (left) and Updated (right): labels on one row, values on the next */}
           <div className="grid grid-cols-2 gap-x-2 text-[11px] text-muted-foreground px-0.5 min-w-0">
             <div className="min-w-0 break-words">
-              <span style={labelHighlightStyle}>Created:</span>
+              <span className="text-route font-bold">Created:</span>
             </div>
             <div className="min-w-0 break-words text-right">
-              <span style={labelHighlightStyle}>Updated:</span>
+              <span className="text-route font-bold">Updated:</span>
             </div>
             <div className="min-w-0 break-words">
               <span>{clientFormattedCreatedAt || "..."}</span>
@@ -1116,7 +1057,7 @@ ${booking.remarks ? `Remarks: ${booking.remarks}` : ''}${preparedAccountsText}
               {booking.status === "Booked" && bookingRecord && (
                 <TooltipProvider delayDuration={150}>
                   <div className="rounded-md border border-border/60 bg-muted/30 p-3">
-                    <div className="mb-2 text-[11px] font-semibold uppercase tracking-wide" style={labelHighlightStyle}>
+                    <div className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-route">
                       Payment Tracking
                     </div>
                     <div className="space-y-3">
@@ -1162,7 +1103,7 @@ ${booking.remarks ? `Remarks: ${booking.remarks}` : ''}${preparedAccountsText}
                           checked={booking.paymentReceived ?? false}
                           onCheckedChange={(checked) => handlePaymentTrackingToggle("paymentReceived", checked)}
                           disabled={paymentTrackingMutation.isPending}
-                          className="border border-[#AB945E]/50 data-[state=checked]:bg-[#AB945E]"
+                          className="border border-primary/50 data-[state=checked]:bg-primary"
                         />
                       </div>
                       <div className="flex items-center justify-between gap-3">
@@ -1207,7 +1148,7 @@ ${booking.remarks ? `Remarks: ${booking.remarks}` : ''}${preparedAccountsText}
                           checked={booking.amountSettled ?? false}
                           onCheckedChange={(checked) => handlePaymentTrackingToggle("amountSettled", checked)}
                           disabled={paymentTrackingMutation.isPending}
-                          className="border border-[#AB945E]/50 data-[state=checked]:bg-[#AB945E]"
+                          className="border border-primary/50 data-[state=checked]:bg-primary"
                         />
                       </div>
                     </div>

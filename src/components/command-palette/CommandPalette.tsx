@@ -27,6 +27,9 @@ import {
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useTheme } from "next-themes";
+import { Check } from "lucide-react";
+import { PALETTES } from "@/components/theme/palettes";
+import { usePalette } from "@/components/theme/palette-provider";
 
 interface CommandPaletteProps {
   bookings?: { id: string; source: string; destination: string; userName: string }[];
@@ -35,7 +38,8 @@ interface CommandPaletteProps {
 export function CommandPalette({ bookings = [] }: CommandPaletteProps) {
   const [open, setOpen] = useState(false);
   const router = useRouter();
-  const { theme, setTheme } = useTheme();
+  const { setTheme, resolvedTheme } = useTheme();
+  const { palette, setPalette } = usePalette();
 
   // Toggle command palette with keyboard shortcut
   useEffect(() => {
@@ -63,7 +67,7 @@ export function CommandPalette({ bookings = [] }: CommandPaletteProps) {
       {/* Keyboard shortcut hint */}
       <button
         onClick={() => setOpen(true)}
-        className="hidden md:flex items-center gap-2 px-3 py-1.5 text-sm text-muted-foreground bg-muted/50 hover:bg-muted rounded-full border transition-colors"
+        className="hidden h-control items-center gap-2 rounded-md border bg-muted/50 px-3 text-sm text-muted-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:flex"
       >
         <Search className="h-3.5 w-3.5" />
         <span className="text-xs">Search</span>
@@ -148,17 +152,45 @@ export function CommandPalette({ bookings = [] }: CommandPaletteProps) {
           <CommandGroup heading="Preferences">
             <CommandItem
               onSelect={() => {
-                setTheme(theme === "dark" ? "light" : "dark");
+                setTheme(resolvedTheme === "dark" ? "light" : "dark");
                 setOpen(false);
               }}
             >
-              {theme === "dark" ? (
+              {resolvedTheme === "dark" ? (
                 <Sun className="mr-2 h-4 w-4" />
               ) : (
                 <Moon className="mr-2 h-4 w-4" />
               )}
-              Toggle Theme
+              Toggle Light/Dark
             </CommandItem>
+          </CommandGroup>
+
+          <CommandSeparator />
+
+          <CommandGroup heading="Color Theme">
+            {PALETTES.map((p) => {
+              const swatch = resolvedTheme === "dark" ? p.swatch.dark : p.swatch.light;
+              return (
+                <CommandItem
+                  key={p.id}
+                  onSelect={() => runCommand(() => setPalette(p.id))}
+                >
+                  <span
+                    aria-hidden
+                    className="mr-2 shrink-0 rounded-full border border-border"
+                    style={{
+                      width: 14,
+                      height: 14,
+                      background: `linear-gradient(135deg, ${swatch.primary} 50%, ${swatch.accent} 50%)`,
+                    }}
+                  />
+                  {p.name}
+                  {palette === p.id && (
+                    <Check className="ml-auto h-4 w-4 text-primary" />
+                  )}
+                </CommandItem>
+              );
+            })}
           </CommandGroup>
 
           <CommandSeparator />

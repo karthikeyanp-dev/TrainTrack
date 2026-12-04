@@ -281,9 +281,9 @@ export function CancelPassengersDialog({ open, onOpenChange, bookings, record, p
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-lg max-h-[90vh] overflow-y-auto">
+      <DialogContent className="sm:max-w-lg max-h-[90vh] overflow-y-auto rounded-xl">
         <DialogHeader>
-          <DialogTitle>Cancel passengers</DialogTitle>
+          <DialogTitle className="text-heading-3">Cancel passengers</DialogTitle>
           <DialogDescription>
             {isGroup
               ? `Group of ${bookings.length} bookings`
@@ -294,13 +294,13 @@ export function CancelPassengersDialog({ open, onOpenChange, bookings, record, p
 
         <div className="space-y-4 py-1">
           {/* Who is being cancelled */}
-          <div className="rounded-xl border bg-muted/30 p-3 space-y-2">
+          <div className="space-y-2 rounded-lg border border-border bg-secondary/40 p-3">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+              <span className="text-caption font-semibold uppercase tracking-wider text-muted-foreground tabular-nums">
                 Passengers ({selectedCount} of {selectableRows.length} selected)
               </span>
               {selectableRows.length > 1 && (
-                <label className="flex items-center gap-1.5 text-xs font-medium cursor-pointer">
+                <label className="flex items-center gap-1.5 text-caption font-medium cursor-pointer">
                   <Checkbox
                     checked={allSelected}
                     onCheckedChange={(checked) => toggleAll(checked === true)}
@@ -314,14 +314,14 @@ export function CancelPassengersDialog({ open, onOpenChange, bookings, record, p
             {rowsByBooking.map(({ booking, rows }) => (
               <div key={booking.id} className="space-y-1">
                 {isGroup && (
-                  <div className="text-[11px] font-semibold text-muted-foreground pt-1">For {booking.userName}</div>
+                  <div className="pt-1 text-caption font-semibold text-muted-foreground">For {booking.userName}</div>
                 )}
                 {rows.map(row => (
                   <label
                     key={row.key}
                     className={cn(
-                      "flex items-center gap-2.5 rounded-lg border bg-background px-2.5 py-2 text-sm",
-                      row.selectable ? "cursor-pointer hover:bg-muted/50" : "opacity-60"
+                      "flex items-center gap-2.5 rounded-lg border border-border bg-card px-2.5 py-2 text-body-sm",
+                      row.selectable ? "cursor-pointer hover:bg-accent" : "opacity-60"
                     )}
                   >
                     <Checkbox
@@ -332,15 +332,15 @@ export function CancelPassengersDialog({ open, onOpenChange, bookings, record, p
                     <span className={cn("min-w-0 flex-1 font-medium break-words", row.cancelled && "line-through")}>
                       {row.name}
                     </span>
-                    <span className="shrink-0 text-xs text-muted-foreground">
+                    <span className="shrink-0 text-caption text-muted-foreground tabular-nums">
                       {row.age} · {String(row.gender).toUpperCase()}
                     </span>
                     {row.cancelled ? (
-                      <span className="shrink-0 rounded-full bg-orange-500/15 px-1.5 py-0.5 text-[10px] font-semibold text-orange-700 dark:text-orange-300">
+                      <span className="shrink-0 rounded-sm bg-orange-500/15 px-1.5 py-0.5 text-caption font-semibold text-orange-700 dark:text-orange-300">
                         Cancelled
                       </span>
                     ) : !row.selectable ? (
-                      <span className="shrink-0 rounded-full bg-muted px-1.5 py-0.5 text-[10px] font-semibold text-muted-foreground">
+                      <span className="shrink-0 rounded-sm bg-muted px-1.5 py-0.5 text-caption font-semibold text-muted-foreground">
                         Not booked
                       </span>
                     ) : null}
@@ -350,7 +350,7 @@ export function CancelPassengersDialog({ open, onOpenChange, bookings, record, p
             ))}
 
             {fullyCancelledBookings.length > 0 && (
-              <p className="flex items-start gap-1.5 text-xs text-orange-700 dark:text-orange-300">
+              <p className="flex items-start gap-1.5 text-caption text-orange-700 dark:text-orange-300">
                 <UserX className="h-3.5 w-3.5 mt-0.5 shrink-0" />
                 {isGroup
                   ? `Nobody is left travelling for ${fullyCancelledBookings.map(g => g.booking.userName).join(", ")}; ${fullyCancelledBookings.length === 1 ? "that booking becomes" : "those bookings become"} CNF & Cancelled.`
@@ -413,6 +413,7 @@ export function CancelPassengersDialog({ open, onOpenChange, bookings, record, p
                 value={fareText}
                 onChange={(e) => setFareOverride(e.target.value)}
                 disabled={isSaving}
+                className="tabular-nums"
               />
             </div>
             <div className="space-y-1.5">
@@ -427,30 +428,31 @@ export function CancelPassengersDialog({ open, onOpenChange, bookings, record, p
                 value={chargeText}
                 onChange={(e) => setChargeText(e.target.value)}
                 disabled={isSaving}
+                className="tabular-nums"
               />
             </div>
           </div>
           {suggestedFare > 0 && fareOverride === null && (
-            <p className="-mt-2 text-[11px] text-muted-foreground">
+            <p className="-mt-2 text-caption text-muted-foreground tabular-nums">
               Fare suggested as {selectedCount} of {ticketPassengers} passengers&apos; share of the ticket fare. Commission is kept.
             </p>
           )}
 
           {/* IRCTC leg */}
-          <div className="rounded-xl border p-3 space-y-3">
+          <div className="space-y-3 rounded-lg border border-border p-3">
             <div className="flex items-center justify-between gap-3">
               <div>
-                <div className="text-sm font-semibold">IRCTC refund</div>
-                <div className="text-xs text-muted-foreground">Where the refund from IRCTC lands.</div>
+                <div className="text-body-sm font-semibold">IRCTC refund</div>
+                <div className="text-caption text-muted-foreground">Where the refund from IRCTC lands.</div>
               </div>
-              <label className="flex shrink-0 items-center gap-2 whitespace-nowrap text-xs font-medium cursor-pointer">
+              <label className="flex shrink-0 items-center gap-2 whitespace-nowrap text-caption font-medium cursor-pointer">
                 No refund
                 <Switch checked={noIrctcRefund} onCheckedChange={handleNoIrctcRefundChange} disabled={isSaving} />
               </label>
             </div>
 
             {hasTatkal && !noIrctcRefund && (
-              <p className="flex items-start gap-1.5 text-xs text-amber-700 dark:text-amber-300">
+              <p className="flex items-start gap-1.5 text-caption text-amber-700 dark:text-amber-300">
                 <Info className="h-3.5 w-3.5 mt-0.5 shrink-0" />
                 Confirmed Tatkal tickets usually get no refund. Switch on &quot;No refund&quot; if that applies.
               </p>
@@ -469,6 +471,7 @@ export function CancelPassengersDialog({ open, onOpenChange, bookings, record, p
                     value={expectedText}
                     onChange={(e) => setExpectedOverride(e.target.value)}
                     disabled={isSaving}
+                    className="tabular-nums"
                   />
                 </div>
                 <RefundRecipientPicker
@@ -484,13 +487,13 @@ export function CancelPassengersDialog({ open, onOpenChange, bookings, record, p
           </div>
 
           {/* Customer leg */}
-          <div className="rounded-xl border p-3 space-y-3">
+          <div className="space-y-3 rounded-lg border border-border p-3">
             <div className="flex items-center justify-between gap-3">
               <div>
-                <div className="text-sm font-semibold">Customer payback</div>
-                <div className="text-xs text-muted-foreground">What you return to the customer.</div>
+                <div className="text-body-sm font-semibold">Customer payback</div>
+                <div className="text-caption text-muted-foreground">What you return to the customer.</div>
               </div>
-              <label className="flex shrink-0 items-center gap-2 whitespace-nowrap text-xs font-medium cursor-pointer">
+              <label className="flex shrink-0 items-center gap-2 whitespace-nowrap text-caption font-medium cursor-pointer">
                 Nothing to pay
                 <Switch checked={nothingToPayBack} onCheckedChange={setNothingToPayBack} disabled={isSaving} />
               </label>
@@ -507,13 +510,14 @@ export function CancelPassengersDialog({ open, onOpenChange, bookings, record, p
                   value={customerText}
                   onChange={(e) => setCustomerOverride(e.target.value)}
                   disabled={isSaving}
+                  className="tabular-nums"
                 />
               </div>
             )}
           </div>
 
           {isGroup && selectedCount > 0 && (
-            <p className="flex items-start gap-1.5 text-xs text-muted-foreground">
+            <p className="flex items-start gap-1.5 text-caption text-muted-foreground">
               <Info className="h-3.5 w-3.5 mt-0.5 shrink-0" />
               Amounts are for the whole cancellation and are split between the bookings by the number of passengers cancelled in each.
             </p>
@@ -524,7 +528,7 @@ export function CancelPassengersDialog({ open, onOpenChange, bookings, record, p
           <Button type="button" variant="outline" onClick={() => onOpenChange(false)} disabled={isSaving}>
             Close
           </Button>
-          <Button type="button" variant="destructive" onClick={handleConfirm} disabled={isSaving || selectedCount === 0}>
+          <Button type="button" variant="destructive" onClick={handleConfirm} disabled={isSaving || selectedCount === 0} className="tabular-nums">
             {isSaving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
             {selectedCount > 0
               ? `Cancel ${selectedCount} passenger${selectedCount === 1 ? "" : "s"}${!noIrctcRefund && expected ? ` · ${formatRupees(expected)} refund` : ""}`

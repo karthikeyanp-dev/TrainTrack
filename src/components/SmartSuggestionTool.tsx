@@ -76,21 +76,21 @@ export function SmartSuggestionTool() {
   };
 
   return (
-    <Card className="w-full max-w-2xl mx-auto shadow-lg">
+    <Card className="w-full max-w-2xl mx-auto">
       <CardHeader>
-        <CardTitle className="text-2xl flex items-center gap-2">
+        <h2 className="flex items-center gap-2 text-heading-2 text-foreground">
           <Lightbulb className="h-6 w-6 text-primary" />
           Smart Destination Suggester
-        </CardTitle>
+        </h2>
         <CardDescription>
           Get AI-powered destination and route suggestions based on booking history and travel trends.
         </CardDescription>
       </CardHeader>
-      <CardContent className="space-y-6">
+      <CardContent className="space-y-5">
         <div>
-          <Label htmlFor="pastBookingData" className="mb-2 block font-medium">Past Booking Data (auto-filled)</Label>
+          <Label htmlFor="pastBookingData" className="mb-2 block text-body-sm font-medium">Past Booking Data (auto-filled)</Label>
           {isLoadingBookings ? (
-            <div className="flex items-center space-x-2 text-muted-foreground">
+            <div className="flex items-center gap-2 text-body-sm text-muted-foreground">
               <Loader2 className="h-4 w-4 animate-spin" />
               <span>Loading booking data...</span>
             </div>
@@ -101,27 +101,27 @@ export function SmartSuggestionTool() {
               onChange={(e) => setPastBookingData(e.target.value)}
               placeholder="Enter past booking data as JSON..."
               rows={8}
-              className="text-xs"
+              className="text-caption"
               disabled={isLoadingBookings}
             />
           )}
         </div>
         <div>
-          <Label htmlFor="popularTravelTrends" className="mb-2 block font-medium">Popular Travel Trends (editable)</Label>
+          <Label htmlFor="popularTravelTrends" className="mb-2 block text-body-sm font-medium">Popular Travel Trends (editable)</Label>
           <Textarea
             id="popularTravelTrends"
             value={popularTravelTrends}
             onChange={(e) => setPopularTravelTrends(e.target.value)}
             placeholder="Enter popular travel trends as JSON..."
             rows={8}
-            className="text-xs"
+            className="text-caption"
           />
         </div>
         <Button onClick={handleSubmit} disabled={isLoading || isLoadingBookings} className="w-full">
           {isLoading ? (
-            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+            <Loader2 className="h-4 w-4 animate-spin" />
           ) : (
-            <Lightbulb className="mr-2 h-4 w-4" />
+            <Lightbulb className="h-4 w-4" />
           )}
           Get Suggestions
         </Button>
@@ -135,7 +135,7 @@ export function SmartSuggestionTool() {
 
         {suggestions && (
           <div className="mt-6 space-y-4">
-            <h3 className="text-xl font-semibold">Suggested Destinations:</h3>
+            <h2 className="text-heading-3">Suggested Destinations:</h2>
             {suggestions.length === 0 ? (
               <Alert>
                 <Info className="h-4 w-4" />
@@ -144,13 +144,13 @@ export function SmartSuggestionTool() {
               </Alert>
             ) : (
               suggestions.map((suggestion, index) => (
-                <Card key={index} className="bg-background/50">
+                <Card key={index} className="bg-secondary/40 shadow-none">
                   <CardHeader>
-                    <CardTitle className="text-lg">{suggestion.destination}</CardTitle>
+                    <CardTitle className="text-heading-3">{suggestion.destination}</CardTitle>
                     <CardDescription>Route: {suggestion.route}</CardDescription>
                   </CardHeader>
                   <CardContent>
-                    <p className="text-sm text-muted-foreground">{suggestion.reason}</p>
+                    <p className="text-body-sm text-muted-foreground">{suggestion.reason}</p>
                   </CardContent>
                 </Card>
               ))
@@ -159,7 +159,7 @@ export function SmartSuggestionTool() {
         )}
       </CardContent>
       <CardFooter>
-         <p className="text-xs text-muted-foreground">
+         <p className="text-caption text-muted-foreground">
             Note: AI suggestions are based on provided data and may require further validation.
           </p>
       </CardFooter>

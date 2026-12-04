@@ -2,7 +2,7 @@
 
 import { BookingForm } from "@/components/bookings/BookingForm";
 import { AppShell } from "@/components/layout/AppShell";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader } from "@/components/ui/card";
 import { getBookingById } from "@/lib/firestoreClient";
 import type { BookingFormData, Passenger } from "@/types/booking";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -70,16 +70,16 @@ function NewBookingPageContent() {
           <AlertDescription>{copyError}</AlertDescription>
         </Alert>
       )}
-      <Card className="max-w-2xl mx-auto shadow-lg">
+      <Card className="mx-auto max-w-2xl">
         <CardHeader>
-          <CardTitle className="text-2xl">Add New Booking Request</CardTitle>
+          <h1 className="text-heading-2 text-foreground">Add New Booking Request</h1>
           <CardDescription>
             {copyFromId && initialDataForForm ? "Editing a copy of a previous booking. Adjust details as needed and save." : "Fill in the details below to save a new booking request from a client."}
           </CardDescription>
         </CardHeader>
         <CardContent>
           {isLoading ? (
-            <div className="flex justify-center items-center p-12">
+            <div className="flex min-h-[240px] items-center justify-center">
               <Loader2 className="h-8 w-8 animate-spin text-primary" />
             </div>
           ) : (
@@ -93,7 +93,7 @@ function NewBookingPageContent() {
 
 export default function NewBookingPage() {
   return (
-    <Suspense fallback={<AppShell><div className="flex justify-center items-center p-12"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div></AppShell>}>
+    <Suspense fallback={<AppShell><div className="flex min-h-[240px] items-center justify-center"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div></AppShell>}>
       <NewBookingPageContent />
     </Suspense>
   );

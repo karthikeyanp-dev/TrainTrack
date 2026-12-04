@@ -6,9 +6,9 @@ import { motion } from "framer-motion";
 function CardSkeleton({ index = 0 }: { index?: number }) {
   return (
     <motion.div
-      initial={{ opacity: 0, y: 20 }}
+      initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: index * 0.05, duration: 0.3 }}
+      transition={{ delay: index * 0.05, duration: 0.2 }}
     >
       <Card className="p-5 space-y-4">
         <div className="flex justify-between items-start">
@@ -16,7 +16,7 @@ function CardSkeleton({ index = 0 }: { index?: number }) {
             <Skeleton className="h-5 w-32" />
             <Skeleton className="h-4 w-20" />
           </div>
-          <Skeleton className="h-5 w-16 rounded-full" />
+          <Skeleton className="h-5 w-16 rounded-sm" />
         </div>
         <div className="space-y-2">
           <Skeleton className="h-4 w-full" />
@@ -25,7 +25,7 @@ function CardSkeleton({ index = 0 }: { index?: number }) {
         </div>
         <div className="flex justify-between items-center pt-3 border-t">
           <Skeleton className="h-4 w-24" />
-          <Skeleton className="h-9 w-28 rounded-lg" />
+          <Skeleton className="h-control w-28 rounded-md" />
         </div>
       </Card>
     </motion.div>
@@ -40,10 +40,15 @@ export function BookingsLoadingSkeleton() {
       animate={{ opacity: 1 }}
       transition={{ duration: 0.3 }}
     >
+      {/* Search bar */}
+      <Skeleton className="h-control w-full rounded-md" />
+
       {/* Tabs skeleton */}
       <div className="flex space-x-2">
-        <Skeleton className="h-10 w-1/2 md:w-[200px] rounded-lg" />
-        <Skeleton className="h-10 w-1/2 md:w-[200px] rounded-lg" />
+        <Skeleton className="h-control w-1/4 md:w-[140px] rounded-md" />
+        <Skeleton className="h-control w-1/4 md:w-[140px] rounded-md" />
+        <Skeleton className="h-control w-1/4 md:w-[140px] rounded-md" />
+        <Skeleton className="h-control w-1/4 md:w-[140px] rounded-md" />
       </div>
       
       {/* Section header */}

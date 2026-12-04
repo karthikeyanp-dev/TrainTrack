@@ -36,7 +36,7 @@ export function DateGroupHeading({ dateString, isJourneyDate = false }: DateGrou
   }, [dateString, isJourneyDate]);
 
   return (
-    <h3 className="text-xl font-medium pb-2">
+    <h3 className="pb-2 text-base font-semibold text-foreground">
       {displayDate}
     </h3>
   );

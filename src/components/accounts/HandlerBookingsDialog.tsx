@@ -51,7 +51,7 @@ function SettledBadge({ label, className }: { label: string; className?: string 
   return (
     <span
       className={cn(
-        "inline-flex shrink-0 items-center gap-0.5 rounded-full border border-slate-300 bg-slate-100 px-1.5 py-px text-[9px] font-semibold uppercase tracking-wide text-slate-600 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-300",
+        "inline-flex shrink-0 items-center gap-0.5 rounded-sm border border-border-strong bg-secondary px-1.5 py-px text-[9px] font-semibold uppercase tracking-wide text-secondary-foreground",
         className
       )}
       title={label}
@@ -69,10 +69,10 @@ function BookingRow({ item }: { item: HandlerBookingBreakdownItem }) {
     <div
       className={cn(
         ROW_GRID,
-        "rounded-lg border px-2.5 py-2 text-xs transition-colors",
+        "rounded-lg border px-2.5 py-2 text-caption transition-colors",
         item.settled
-          ? "border-border/60 bg-muted/30 text-muted-foreground"
-          : "bg-card hover:bg-muted/30"
+          ? "border-border bg-secondary/40 text-muted-foreground"
+          : "border-border bg-card hover:bg-accent"
       )}
     >
       <span className="flex flex-col items-start gap-0.5">
@@ -181,18 +181,18 @@ export function HandlerBookingsDialog({ handler, onOpenChange }: HandlerBookings
 
         <div className="space-y-3 py-2">
           {/* Summary bar — outstanding bookings only */}
-          <div className="grid grid-cols-3 gap-2 rounded-lg border bg-muted/40 p-2.5 text-center text-xs">
+          <div className="grid grid-cols-3 gap-2 rounded-lg border border-border bg-secondary p-2.5 text-center text-caption">
             <div>
               <div className="text-muted-foreground">Outstanding</div>
-              <div className="text-sm font-semibold tabular-nums">{outstandingItems.length}</div>
+              <div className="text-body-sm font-semibold tabular-nums text-foreground">{outstandingItems.length}</div>
             </div>
             <div>
               <div className="text-muted-foreground">Total Cost</div>
-              <div className="text-sm font-semibold tabular-nums">{formatCurrency(outstandingCost)}</div>
+              <div className="font-mono text-body-sm font-semibold tabular-nums text-foreground">{formatCurrency(outstandingCost)}</div>
             </div>
             <div>
               <div className="text-muted-foreground">Commission</div>
-              <div className="text-sm font-semibold tabular-nums text-emerald-700 dark:text-emerald-300">
+              <div className="font-mono text-body-sm font-semibold tabular-nums text-success">
                 {formatCurrency(outstandingCommission)}
               </div>
             </div>
@@ -200,7 +200,7 @@ export function HandlerBookingsDialog({ handler, onOpenChange }: HandlerBookings
 
           {/* Settled toggle */}
           {!isLoading && !hasError && settledItems.length > 0 && (
-            <div className="flex flex-wrap items-center justify-between gap-2 px-0.5 text-xs">
+            <div className="flex flex-wrap items-center justify-between gap-2 px-0.5 text-caption">
               <span className="text-muted-foreground">
                 {lastSettledOn ? <>Last settled on {formatDate(lastSettledOn)}</> : "Settled bookings"}
               </span>
@@ -219,7 +219,7 @@ export function HandlerBookingsDialog({ handler, onOpenChange }: HandlerBookings
           {!isLoading && !hasError && visibleRowCount > 0 && (
             <div
               style={{ paddingRight: `calc(0.625rem + 0.25rem + ${scrollbarWidth}px)` }}
-              className={`${ROW_GRID} pl-2.5 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground`}
+              className={`${ROW_GRID} pl-2.5 text-caption font-semibold uppercase tracking-wider text-muted-foreground`}
             >
               <span>Booked date</span>
               <span>Booked for</span>
@@ -232,24 +232,24 @@ export function HandlerBookingsDialog({ handler, onOpenChange }: HandlerBookings
           {/* Rows */}
           <div ref={rowsRef} className="max-h-[50vh] space-y-1 overflow-y-auto pr-1">
             {isLoading ? (
-              <div className="flex items-center justify-center gap-2 py-10 text-sm text-muted-foreground">
+              <div className="flex items-center justify-center gap-2 py-10 text-body-sm text-muted-foreground">
                 <Loader2 className="h-4 w-4 animate-spin" />
                 Loading bookings…
               </div>
             ) : hasError ? (
-              <div className="flex items-center justify-center gap-2 py-10 text-sm text-muted-foreground">
+              <div className="flex items-center justify-center gap-2 py-10 text-body-sm text-muted-foreground">
                 <AlertCircle className="h-4 w-4 text-destructive" />
                 Failed to load bookings. Please try again.
               </div>
             ) : !hasRows ? (
-              <div className="py-10 text-center text-sm text-muted-foreground">
+              <div className="py-10 text-center text-body-sm text-muted-foreground">
                 No outstanding or recent bookings.
               </div>
             ) : (
               <>
                 {outstandingItems.length === 0 ? (
-                  <div className="flex items-center justify-center gap-2 rounded-lg border border-dashed py-6 text-sm text-muted-foreground">
-                    <CheckCircle2 className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+                  <div className="flex items-center justify-center gap-2 rounded-lg border border-dashed border-border py-6 text-body-sm text-muted-foreground">
+                    <CheckCircle2 className="h-4 w-4 text-success" />
                     All caught up — no outstanding bookings.
                   </div>
                 ) : (
@@ -258,7 +258,7 @@ export function HandlerBookingsDialog({ handler, onOpenChange }: HandlerBookings
 
                 {showSettled && settledItems.length > 0 && (
                   <>
-                    <div className="flex items-center gap-2 pb-0.5 pt-3 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                    <div className="flex items-center gap-2 pb-0.5 pt-3 text-caption font-semibold uppercase tracking-wider text-muted-foreground">
                       <CheckCircle2 className="h-3 w-3" />
                       <span>Settled</span>
                       <span className="h-px flex-1 bg-border" />
@@ -272,7 +272,7 @@ export function HandlerBookingsDialog({ handler, onOpenChange }: HandlerBookings
         </div>
 
         <DialogFooter className="sm:justify-between items-center pt-2">
-          <span className="text-xs text-muted-foreground">
+          <span className="text-caption text-muted-foreground">
             {outstandingItems.length} outstanding
             {settledItems.length > 0 && <> · {settledItems.length} settled</>}
           </span>

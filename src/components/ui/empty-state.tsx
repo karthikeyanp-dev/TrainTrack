@@ -34,16 +34,16 @@ export function EmptyState({
         initial={{ scale: 0.8, opacity: 0 }}
         animate={{ scale: 1, opacity: 1 }}
         transition={{ delay: 0.1, duration: 0.3 }}
-        className="w-20 h-20 rounded-2xl bg-muted/50 flex items-center justify-center mb-6"
+        className="w-16 h-16 rounded-lg bg-muted flex items-center justify-center mb-5"
       >
-        <Icon className="h-10 w-10 text-muted-foreground/60" />
+        <Icon className="h-8 w-8 text-muted-foreground" />
       </motion.div>
 
       <motion.h3
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.2 }}
-        className="text-xl font-semibold text-foreground mb-2"
+        className="text-base font-semibold text-foreground mb-2"
       >
         {title}
       </motion.h3>
@@ -53,7 +53,7 @@ export function EmptyState({
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.25 }}
-          className="text-muted-foreground max-w-sm mb-6"
+          className="text-body-sm text-muted-foreground max-w-sm mb-6"
         >
           {description}
         </motion.p>
@@ -67,12 +67,12 @@ export function EmptyState({
           className="flex flex-wrap gap-3"
         >
           {actionLabel && onAction && (
-            <Button onClick={onAction} className="rounded-full">
+            <Button onClick={onAction}>
               {actionLabel}
             </Button>
           )}
           {secondaryActionLabel && onSecondaryAction && (
-            <Button variant="outline" onClick={onSecondaryAction} className="rounded-full">
+            <Button variant="outline" onClick={onSecondaryAction}>
               {secondaryActionLabel}
             </Button>
           )}

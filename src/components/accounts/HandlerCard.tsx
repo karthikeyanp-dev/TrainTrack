@@ -46,23 +46,7 @@ function getInitials(name: string): string {
   return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
 }
 
-const AVATAR_GRADIENTS = [
-  "from-indigo-500 to-purple-600 shadow-indigo-500/20",
-  "from-blue-500 to-cyan-600 shadow-blue-500/20",
-  "from-emerald-500 to-teal-600 shadow-emerald-500/20",
-  "from-amber-500 to-orange-600 shadow-amber-500/20",
-  "from-rose-500 to-pink-600 shadow-rose-500/20",
-  "from-violet-500 to-fuchsia-600 shadow-violet-500/20",
-];
-
-function getAvatarGradient(name: string): string {
-  let hash = 0;
-  for (let i = 0; i < name.length; i++) {
-    hash = name.charCodeAt(i) + ((hash << 5) - hash);
-  }
-  const index = Math.abs(hash) % AVATAR_GRADIENTS.length;
-  return AVATAR_GRADIENTS[index];
-}
+const AVATAR_SURFACE = "bg-primary text-primary-foreground ring-1 ring-primary/20";
 
 function formatCurrency(amount: number): string {
   return `₹${amount.toLocaleString("en-IN", {
@@ -114,30 +98,29 @@ export function HandlerCard({
 
   const paymentCount = handler.payments?.length ?? 0;
   const initials = getInitials(handler.name);
-  const avatarGradient = getAvatarGradient(handler.name);
 
   return (
     <TooltipProvider delayDuration={200}>
       <Card
         role="article"
         aria-labelledby={`${cardId}-name`}
-        className="relative min-w-0 overflow-hidden rounded-2xl border border-slate-300 bg-white p-4 shadow-lg shadow-slate-200/60 transition-[border-color,box-shadow] duration-200 hover:border-indigo-300 hover:shadow-xl hover:shadow-slate-200/70 focus-within:border-indigo-400 dark:border-slate-500/70 dark:bg-slate-800 dark:shadow-slate-950/50 dark:hover:border-slate-400 dark:hover:shadow-slate-950/60 dark:focus-within:border-indigo-400 motion-reduce:transition-none sm:p-5"
+        className="relative min-w-0 overflow-hidden p-4 transition-shadow duration-200 hover:shadow-elevation-2 focus-within:border-border-strong motion-reduce:transition-none sm:p-5"
       >
         {/* Top Header: Avatar + Identity + Status Pill + Action Buttons */}
-        <div className="-mx-4 -mt-4 mb-4 flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-b border-slate-200 bg-slate-50 px-4 py-4 dark:border-slate-500/40 dark:bg-slate-700/40 sm:-mx-5 sm:-mt-5 sm:px-5">
+        <div className="-mx-4 -mt-4 mb-4 flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-b border-border bg-secondary/60 px-4 py-4 sm:-mx-5 sm:-mt-5 sm:px-5">
           <div className="flex min-w-0 flex-[1_1_150px] items-center gap-3">
-            {/* Avatar with initials & dynamic gradient */}
+            {/* Avatar with initials */}
             <div className="relative shrink-0">
               <div
                 className={cn(
-                  "flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br text-sm font-bold text-white shadow-md ring-1 ring-black/5 select-none dark:ring-white/20",
-                  avatarGradient
+                  "flex h-control-lg w-control-lg items-center justify-center rounded-lg text-body-sm font-semibold select-none",
+                  AVATAR_SURFACE
                 )}
               >
                 {initials}
               </div>
               <span
-                className="absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full bg-emerald-500 ring-2 ring-slate-50 dark:ring-slate-800"
+                className="absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full bg-success ring-2 ring-secondary"
                 title="Active Handler"
               />
             </div>
@@ -146,12 +129,12 @@ export function HandlerCard({
             <div className="min-w-0">
               <h3
                 id={`${cardId}-name`}
-                className="truncate text-lg font-semibold tracking-tight text-slate-950 dark:text-white"
+                className="truncate text-heading-3 text-foreground"
                 title={handler.name}
               >
                 {handler.name}
               </h3>
-              <p className="truncate text-xs text-slate-600 dark:text-slate-300">Booking Handler</p>
+              <p className="truncate text-caption text-muted-foreground">Booking Handler</p>
             </div>
           </div>
 
@@ -160,7 +143,7 @@ export function HandlerCard({
             {isDue && (
               <Badge
                 variant="outline"
-                className="flex items-center gap-1 rounded-md border-rose-200 bg-rose-50 px-2 py-1 text-xs font-semibold text-rose-700 shadow-none dark:border-rose-400/40 dark:bg-rose-400/10 dark:text-rose-300"
+                className="flex items-center gap-1 rounded-sm border-rose-500/25 bg-rose-500/10 px-2 py-1 text-caption font-semibold text-rose-700 dark:text-rose-300"
               >
                 <AlertCircle className="h-3 w-3" />
                 <span>Due</span>
@@ -169,7 +152,7 @@ export function HandlerCard({
             {isCredit && (
               <Badge
                 variant="outline"
-                className="flex items-center gap-1 rounded-md border-emerald-200 bg-emerald-50 px-2 py-1 text-xs font-semibold text-emerald-700 shadow-none dark:border-emerald-400/40 dark:bg-emerald-400/10 dark:text-emerald-300"
+                className="flex items-center gap-1 rounded-sm border-emerald-500/25 bg-emerald-500/10 px-2 py-1 text-caption font-semibold text-emerald-700 dark:text-emerald-300"
               >
                 <ArrowDownRight className="h-3 w-3" />
                 <span>Credit</span>
@@ -178,21 +161,21 @@ export function HandlerCard({
             {isSettled && (
               <Badge
                 variant="outline"
-                className="flex items-center gap-1 rounded-md border-slate-300 bg-white px-2 py-1 text-xs font-semibold text-slate-600 shadow-none dark:border-slate-500/60 dark:bg-slate-800 dark:text-slate-200"
+                className="flex items-center gap-1 rounded-sm border-border-strong bg-card px-2 py-1 text-caption font-semibold text-secondary-foreground"
               >
-                <CheckCircle2 className="h-3 w-3 text-emerald-500" />
+                <CheckCircle2 className="h-3 w-3 text-success" />
                 <span>Settled</span>
               </Badge>
             )}
 
             {/* Action Buttons */}
-            <div className="flex items-center gap-0.5 border-l border-slate-300 pl-2 dark:border-slate-500/50">
+            <div className="flex items-center gap-0.5 border-l border-border pl-2">
               <Tooltip>
                 <TooltipTrigger asChild>
                   <Button
                     variant="ghost"
                     size="icon"
-                    className="h-8 w-8 rounded-lg text-slate-500 hover:bg-white hover:text-indigo-700 dark:text-slate-300 dark:hover:bg-slate-600 dark:hover:text-white motion-reduce:transform-none motion-reduce:transition-none"
+                    className="h-control-sm w-control-sm rounded-md text-muted-foreground hover:text-primary motion-reduce:transition-none"
                     onClick={() => onEdit(handler)}
                     aria-label={`Edit ${handler.name}`}
                   >
@@ -207,7 +190,7 @@ export function HandlerCard({
                   <Button
                     variant="ghost"
                     size="icon"
-                    className="h-8 w-8 rounded-lg text-slate-500 hover:bg-rose-50 hover:text-rose-700 dark:text-slate-300 dark:hover:bg-rose-400/10 dark:hover:text-rose-300 motion-reduce:transform-none motion-reduce:transition-none"
+                    className="h-control-sm w-control-sm rounded-md text-muted-foreground hover:bg-destructive/10 hover:text-destructive motion-reduce:transition-none"
                     onClick={() => onDelete(handler.id)}
                     aria-label={`Delete ${handler.name}`}
                   >
@@ -223,39 +206,39 @@ export function HandlerCard({
         {/* Hero Balance Banner */}
         <div
           className={cn(
-            "mb-4 rounded-xl border border-l-[3px] p-3.5",
-            isDue && "border-rose-200 border-l-rose-500 bg-rose-50/70 dark:border-rose-300/25 dark:border-l-rose-400 dark:bg-rose-400/[0.07]",
-            isCredit && "border-emerald-200 border-l-emerald-500 bg-emerald-50/70 dark:border-emerald-300/25 dark:border-l-emerald-400 dark:bg-emerald-400/[0.07]",
-            isSettled && "border-slate-200 border-l-slate-400 bg-slate-50 dark:border-slate-500/50 dark:border-l-slate-400 dark:bg-slate-900/30"
+            "mb-4 rounded-lg border border-border border-l-[3px] p-3.5",
+            isDue && "border-l-destructive bg-destructive/5",
+            isCredit && "border-l-success bg-success/5",
+            isSettled && "border-l-border-strong bg-secondary/60"
           )}
         >
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="min-w-0 flex-[1_1_180px]">
-              <span className="mb-1 block text-[11px] font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-300">
+              <span className="mb-1 block text-caption font-semibold uppercase tracking-wider text-muted-foreground">
                 Outstanding Balance
               </span>
               <span
                 className={cn(
-                  "block break-all font-mono text-2xl font-bold tracking-tight tabular-nums",
-                  isDue && "text-rose-700 dark:text-rose-300",
-                  isCredit && "text-emerald-700 dark:text-emerald-300",
+                  "block break-all font-mono text-heading-2 tracking-tight tabular-nums",
+                  isDue && "text-destructive",
+                  isCredit && "text-success",
                   isSettled && "text-foreground"
                 )}
               >
                 {formatCurrency(Math.abs(outstanding))}
               </span>
-              <span className="mt-0.5 block text-[11px] font-medium text-slate-600 dark:text-slate-300">
+              <span className="mt-0.5 block text-caption font-medium text-secondary-foreground">
                 {isDue ? "payable to handler" : isCredit ? "advance credit" : "all settled"}
               </span>
               {(handler.initialPendingAmount ?? 0) !== 0 && (
-                <p className="mt-1 text-[11px] text-slate-500 dark:text-slate-300">
+                <p className="mt-1 text-caption text-muted-foreground">
                   Includes {formatCurrency(handler.initialPendingAmount ?? 0)} opening balance
                 </p>
               )}
               <button
                 type="button"
                 onClick={() => onViewBookings(handler)}
-                className="mt-2 inline-flex items-center gap-1 rounded text-[11px] font-semibold text-indigo-700 underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 dark:text-indigo-300 motion-reduce:transition-none"
+                className="mt-2 inline-flex items-center gap-1 rounded-sm text-caption font-semibold text-primary underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none"
                 title="View the bookings behind this balance"
               >
                 <ListChecks className="h-3 w-3" />
@@ -266,7 +249,7 @@ export function HandlerCard({
             {/* Quick Action: Settle / Pay */}
             <Button
               size="sm"
-              className="ml-auto h-9 shrink-0 gap-1.5 rounded-lg bg-indigo-600 px-3 text-xs font-semibold text-white shadow-sm hover:bg-indigo-700 motion-reduce:transform-none motion-reduce:transition-none"
+              className="ml-auto h-control-sm shrink-0 gap-1.5 rounded-md px-3 text-caption font-semibold motion-reduce:transition-none"
               onClick={() => onAddPayment(handler)}
               title="Record a settlement or NA deduction"
             >
@@ -279,51 +262,51 @@ export function HandlerCard({
         {/* Key Metrics Grid (2 Columns) */}
         <div className="mb-4 grid grid-cols-2 gap-3">
           {/* Total Bookings */}
-          <div className="min-w-0 rounded-xl border border-slate-200 bg-slate-50/80 p-3 dark:border-slate-500/35 dark:bg-slate-900/35">
-            <div className="mb-1.5 flex items-center gap-1.5 text-xs text-slate-600 dark:text-slate-300">
-              <Ticket className="h-3.5 w-3.5 shrink-0 text-indigo-600 dark:text-indigo-300" />
+          <div className="min-w-0 rounded-lg border border-border bg-secondary/50 p-3">
+            <div className="mb-1.5 flex items-center gap-1.5 text-caption text-secondary-foreground">
+              <Ticket className="h-3.5 w-3.5 shrink-0 text-primary" />
               <span className="font-medium">Bookings</span>
             </div>
             <div className="flex flex-wrap items-baseline gap-x-1.5">
-              <span className="text-xl font-bold tabular-nums text-foreground">
+              <span className="text-heading-3 tabular-nums text-foreground">
                 {stats?.bookingCount ?? 0}
               </span>
-              <span className="text-[11px] text-slate-500 dark:text-slate-300">since Jan &apos;26</span>
+              <span className="text-caption text-muted-foreground">since Jan &apos;26</span>
             </div>
           </div>
 
           {/* Last Activity */}
-          <div className="min-w-0 rounded-xl border border-slate-200 bg-slate-50/80 p-3 dark:border-slate-500/35 dark:bg-slate-900/35">
-            <div className="mb-1.5 flex items-center gap-1.5 text-xs text-slate-600 dark:text-slate-300">
-              <Calendar className="h-3.5 w-3.5 shrink-0 text-indigo-600 dark:text-indigo-300" />
+          <div className="min-w-0 rounded-lg border border-border bg-secondary/50 p-3">
+            <div className="mb-1.5 flex items-center gap-1.5 text-caption text-secondary-foreground">
+              <Calendar className="h-3.5 w-3.5 shrink-0 text-primary" />
               <span className="font-medium">Last Booked on</span>
             </div>
-            <div className="text-sm font-semibold text-foreground">
+            <div className="text-body-sm font-semibold text-foreground">
               {formatDate(stats?.lastAssignedDate)}
             </div>
           </div>
         </div>
 
         {/* Expandable Payment Breakdown */}
-        <div className="mb-4 overflow-hidden rounded-xl border border-slate-200 bg-white dark:border-slate-500/45 dark:bg-slate-900/35">
+        <div className="mb-4 overflow-hidden rounded-lg border border-border bg-card">
           <button
             type="button"
             onClick={() => setIsBreakdownExpanded((v) => !v)}
             aria-expanded={isBreakdownExpanded}
             aria-controls={isBreakdownExpanded ? `${cardId}-breakdown` : undefined}
-            className="flex min-h-11 w-full flex-wrap items-center justify-between gap-x-2 gap-y-1 px-3 py-3 text-xs text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-indigo-500 dark:text-slate-200 dark:hover:bg-slate-700/60 dark:focus-visible:ring-indigo-300 motion-reduce:transition-none"
+            className="flex min-h-control-lg w-full flex-wrap items-center justify-between gap-x-2 gap-y-1 px-3 py-2.5 text-caption text-secondary-foreground transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring motion-reduce:transition-none"
           >
             <span className="flex items-center gap-1.5">
-              <Receipt className="h-4 w-4 shrink-0 text-indigo-600 dark:text-indigo-300" />
+              <Receipt className="h-4 w-4 shrink-0 text-primary" />
               <span className="font-semibold">Total Bookings Paid</span>
             </span>
             <span className="ml-auto flex min-w-0 items-center gap-2">
-              <span className="break-all font-mono font-bold tabular-nums text-foreground">
+              <span className="break-all font-mono font-semibold tabular-nums text-foreground">
                 {formatCurrency(totalBookingsPaid)}
               </span>
               <ChevronDown
                 className={cn(
-                  "h-4 w-4 shrink-0 text-slate-500 transition-transform duration-200 dark:text-slate-300 motion-reduce:transition-none",
+                  "h-4 w-4 shrink-0 text-muted-foreground transition-transform duration-200 motion-reduce:transition-none",
                   isBreakdownExpanded && "rotate-180"
                 )}
               />
@@ -338,18 +321,18 @@ export function HandlerCard({
                 animate={{ height: "auto", opacity: 1 }}
                 exit={{ height: 0, opacity: 0 }}
                 transition={{ duration: reduceMotion ? 0 : 0.2 }}
-                className="overflow-hidden border-t border-slate-200 dark:border-slate-500/35"
+                className="overflow-hidden border-t border-border"
               >
-                <div className="space-y-3 p-3 text-xs">
+                <div className="space-y-3 p-3 text-caption">
                   <div className="grid grid-cols-2 gap-2">
-                    <div className="min-w-0 rounded-lg border border-slate-200 bg-slate-50 p-2.5 dark:border-slate-600/50 dark:bg-slate-800/80">
-                      <span className="mb-1 block text-[11px] text-slate-600 dark:text-slate-300">UPI</span>
+                    <div className="min-w-0 rounded-lg border border-border bg-secondary/50 p-2.5">
+                      <span className="mb-1 block text-caption text-muted-foreground">UPI</span>
                       <span className="break-all font-mono font-semibold tabular-nums text-foreground">
                         {formatCurrency(upiPaid)}
                       </span>
                     </div>
-                    <div className="min-w-0 rounded-lg border border-slate-200 bg-slate-50 p-2.5 dark:border-slate-600/50 dark:bg-slate-800/80">
-                      <span className="mb-1 flex items-center gap-1 text-[11px] text-slate-600 dark:text-slate-300">
+                    <div className="min-w-0 rounded-lg border border-border bg-secondary/50 p-2.5">
+                      <span className="mb-1 flex items-center gap-1 text-caption text-muted-foreground">
                         <Wallet className="h-3 w-3 shrink-0" />
                         Wallet
                       </span>
@@ -360,8 +343,8 @@ export function HandlerCard({
                   </div>
 
                   {othersPaid > 0 && (
-                    <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-200 bg-slate-50 p-2.5 dark:border-slate-600/50 dark:bg-slate-800/80">
-                      <span className="text-[11px] text-slate-600 dark:text-slate-300">Others</span>
+                    <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border bg-secondary/50 p-2.5">
+                      <span className="text-caption text-muted-foreground">Others</span>
                       <span className="break-all font-mono font-semibold tabular-nums text-foreground">
                         {formatCurrency(othersPaid)}
                       </span>
@@ -369,9 +352,9 @@ export function HandlerCard({
                   )}
 
                   {commissionPaid > 0 && (
-                    <div className="flex flex-wrap items-center justify-between gap-2 px-0.5 text-[11px] text-slate-600 dark:text-slate-300">
+                    <div className="flex flex-wrap items-center justify-between gap-2 px-0.5 text-caption text-muted-foreground">
                       <span>Commissions Included</span>
-                      <span className="break-all font-mono font-semibold tabular-nums text-emerald-700 dark:text-emerald-300">
+                      <span className="break-all font-mono font-semibold tabular-nums text-success">
                         {formatCurrency(commissionPaid)}
                       </span>
                     </div>
@@ -383,8 +366,8 @@ export function HandlerCard({
         </div>
 
         {/* Card Footer: Last Settlement & History Button */}
-        <div className="-mx-4 -mb-4 flex flex-wrap items-center justify-between gap-x-2 gap-y-1 border-t border-slate-200 bg-slate-50 px-4 py-3 text-xs dark:border-slate-500/40 dark:bg-slate-900/30 sm:-mx-5 sm:-mb-5 sm:px-5">
-          <div className="flex items-center gap-1.5 text-[11px] text-slate-600 dark:text-slate-300">
+        <div className="-mx-4 -mb-4 flex flex-wrap items-center justify-between gap-x-2 gap-y-1 border-t border-border bg-secondary/60 px-4 py-3 text-caption sm:-mx-5 sm:-mb-5 sm:px-5">
+          <div className="flex items-center gap-1.5 text-caption text-secondary-foreground">
             <Clock className="h-3.5 w-3.5 shrink-0" />
             <span>
               Settled:{" "}
@@ -399,7 +382,7 @@ export function HandlerCard({
             variant="ghost"
             size="sm"
             onClick={() => onViewHistory(handler)}
-            className="ml-auto h-8 shrink-0 gap-1.5 rounded-lg px-2 text-xs font-semibold text-indigo-700 hover:bg-indigo-50 hover:text-indigo-800 dark:text-indigo-300 dark:hover:bg-indigo-400/10 dark:hover:text-indigo-200 motion-reduce:transform-none motion-reduce:transition-none"
+            className="ml-auto h-control-sm shrink-0 gap-1.5 rounded-md px-2 text-caption font-semibold text-primary hover:bg-primary/10 hover:text-primary motion-reduce:transition-none"
             title="View payment & deduction history"
           >
             <History className="h-3.5 w-3.5" />

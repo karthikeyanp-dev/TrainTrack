@@ -65,7 +65,7 @@ function StatusToggle<T extends string>({
   disabled?: boolean;
 }) {
   return (
-    <div className="grid grid-flow-col auto-cols-fr gap-1 rounded-lg border bg-muted/40 p-1" role="radiogroup">
+    <div className="grid grid-flow-col auto-cols-fr gap-1 rounded-md border border-border bg-secondary p-1" role="radiogroup">
       {options.map(option => (
         <button
           key={option}
@@ -75,10 +75,10 @@ function StatusToggle<T extends string>({
           disabled={disabled}
           onClick={() => onChange(option)}
           className={cn(
-            "rounded-md px-2 py-1.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+            "h-control-sm rounded-sm px-2 text-caption font-semibold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
             value === option
-              ? "bg-background text-foreground shadow-sm"
-              : "text-muted-foreground hover:text-foreground"
+              ? "bg-background text-foreground shadow-elevation-1"
+              : "text-secondary-foreground hover:bg-accent hover:text-foreground"
           )}
         >
           {option}
@@ -284,9 +284,9 @@ export function RefundStatusDialog({ open, onOpenChange, booking, entry, leg, re
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-md max-h-[90vh] overflow-y-auto">
+      <DialogContent className="sm:max-w-md max-h-[90vh] overflow-y-auto rounded-xl">
         <DialogHeader>
-          <DialogTitle>{leg === "irctc" ? "IRCTC refund" : "Pay back customer"}</DialogTitle>
+          <DialogTitle className="text-heading-3">{leg === "irctc" ? "IRCTC refund" : "Pay back customer"}</DialogTitle>
           <DialogDescription>
             {booking.source.toUpperCase()} to {booking.destination.toUpperCase()} for {booking.userName}
             {entry.passengerNames.length > 0 && <> · {entry.passengerNames.join(", ")}</>}
@@ -331,6 +331,7 @@ export function RefundStatusDialog({ open, onOpenChange, booking, entry, leg, re
                       value={expectedAmount}
                       onChange={(e) => setExpectedAmount(e.target.value)}
                       disabled={isSaving}
+                      className="tabular-nums"
                     />
                   </div>
                   {irctcStatus === "Received" && (
@@ -345,6 +346,7 @@ export function RefundStatusDialog({ open, onOpenChange, booking, entry, leg, re
                         value={receivedAmount}
                         onChange={(e) => setReceivedAmount(e.target.value)}
                         disabled={isSaving}
+                        className="tabular-nums"
                       />
                     </div>
                   )}
@@ -366,14 +368,14 @@ export function RefundStatusDialog({ open, onOpenChange, booking, entry, leg, re
             )}
 
             {irctcStatus === "No Refund" && (
-              <p className="flex items-start gap-1.5 text-xs text-muted-foreground">
+              <p className="flex items-start gap-1.5 text-caption text-muted-foreground">
                 <Info className="h-3.5 w-3.5 mt-0.5 shrink-0" />
                 Use this when IRCTC returns nothing, e.g. a confirmed Tatkal ticket.
               </p>
             )}
 
             {willCreditWallet && (
-              <p className="flex items-start gap-1.5 rounded-md bg-blue-500/10 px-2.5 py-2 text-xs text-blue-700 dark:text-blue-300">
+              <p className="flex items-start gap-1.5 rounded-md bg-blue-500/10 px-2.5 py-2 text-caption text-blue-700 dark:text-blue-300">
                 <Info className="h-3.5 w-3.5 mt-0.5 shrink-0" />
                 <span>
                   The received amount is added to the wallet balance of{" "}
@@ -383,13 +385,13 @@ export function RefundStatusDialog({ open, onOpenChange, booking, entry, leg, re
               </p>
             )}
             {!willCreditWallet && previouslyCredited > 0 && (
-              <p className="flex items-start gap-1.5 rounded-md bg-amber-500/10 px-2.5 py-2 text-xs text-amber-700 dark:text-amber-300">
+              <p className="flex items-start gap-1.5 rounded-md bg-amber-500/10 px-2.5 py-2 text-caption text-amber-700 dark:text-amber-300">
                 <Info className="h-3.5 w-3.5 mt-0.5 shrink-0" />
                 Saving removes the {formatRupees(previouslyCredited)} that was added to the wallet balance for this refund.
               </p>
             )}
             {isFailedPayment && (
-              <p className="flex items-start gap-1.5 text-xs text-muted-foreground">
+              <p className="flex items-start gap-1.5 text-caption text-muted-foreground">
                 <Info className="h-3.5 w-3.5 mt-0.5 shrink-0" />
                 A failed payment is never deducted from a wallet balance in this app, so its refund does not change one either.
               </p>
@@ -430,6 +432,7 @@ export function RefundStatusDialog({ open, onOpenChange, booking, entry, leg, re
                     value={owedAmount}
                     onChange={(e) => setOwedAmount(e.target.value)}
                     disabled={isSaving}
+                    className="tabular-nums"
                   />
                 </div>
               </div>
@@ -449,6 +452,7 @@ export function RefundStatusDialog({ open, onOpenChange, booking, entry, leg, re
                       value={paidAmount}
                       onChange={(e) => setPaidAmount(e.target.value)}
                       disabled={isSaving}
+                      className="tabular-nums"
                     />
                   </div>
                   <div className="space-y-1.5">
@@ -499,7 +503,7 @@ export function RefundStatusDialog({ open, onOpenChange, booking, entry, leg, re
             )}
 
             {customerStatus === "Not Applicable" && (
-              <p className="flex items-start gap-1.5 text-xs text-muted-foreground">
+              <p className="flex items-start gap-1.5 text-caption text-muted-foreground">
                 <Info className="h-3.5 w-3.5 mt-0.5 shrink-0" />
                 Use this when nothing has to be returned, e.g. the customer had not paid yet.
               </p>

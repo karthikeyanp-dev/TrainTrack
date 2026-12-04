@@ -5,6 +5,13 @@ import { motion } from "framer-motion";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { MonthlyBookingProgressChart } from "@/components/dashboard/MonthlyBookingProgressChart";
+import { StatusBadge } from "@/components/bookings/StatusBadge";
+import { getStatusSummaryTone } from "@/components/bookings/bookingAppearance";
+
+const BOOKED_TONE = getStatusSummaryTone("Booked");
+const REQUESTED_TONE = getStatusSummaryTone("Requested");
+const FAILED_TONE = getStatusSummaryTone("Booking Failed (Unpaid)");
+const CANCELLED_TONE = getStatusSummaryTone("User Cancelled");
 import { 
   Calendar, 
   CheckCircle2, 
@@ -62,7 +69,7 @@ function StatCard({
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay, duration: 0.4 }}
     >
-      <Card className="hover:shadow-lg transition-shadow duration-300">
+      <Card className="hover:shadow-elevation-2 transition-shadow duration-200">
         <CardHeader className="flex flex-row items-start justify-between space-y-0 p-4 pb-1">
           <CardTitle className="text-xs font-medium text-muted-foreground">
             {title}
@@ -255,12 +262,12 @@ export function Dashboard({ allBookings, pendingBookings }: DashboardProps) {
             Overview of your train booking operations
           </p>
         </div>
-        <Link href="/bookings/new">
-          <Button className="rounded-full">
+        <Button asChild className="rounded-md">
+          <Link href="/bookings/new">
             <Plus className="mr-2 h-4 w-4" />
             New Booking
-          </Button>
-        </Link>
+          </Link>
+        </Button>
       </motion.div>
 
       {/* Top KPI Stats Ribbon */}
@@ -324,57 +331,57 @@ export function Dashboard({ allBookings, pendingBookings }: DashboardProps) {
           animate={{ opacity: 1, x: 0 }}
           transition={{ delay: 0.25, duration: 0.4 }}
         >
-          <div className="h-full rounded-[1.5rem] bg-[#0f1225] p-6 text-white shadow-lg border border-slate-800/50 flex flex-col justify-between">
+          <div className="h-full rounded-lg bg-hero p-5 text-white shadow-elevation-2 border border-white/10 flex flex-col justify-between">
             <div>
               <div className="flex items-center justify-between gap-2 mb-6">
-                <p className="text-[11px] font-bold uppercase tracking-widest text-indigo-400">
+                <p className="text-[11px] font-bold uppercase tracking-widest text-primary-bright">
                   {snapshotTitle}
                 </p>
-                <span className="rounded-full bg-indigo-500/10 border border-indigo-500/20 px-2.5 py-0.5 text-[11px] font-semibold text-indigo-300">
+                <span className="rounded-full bg-primary-bright/10 border border-primary-bright/20 px-2.5 py-0.5 text-[11px] font-semibold text-primary-bright">
                   {selectedYear}
                 </span>
               </div>
 
               <div className="flex items-end gap-3 mb-6">
                 <span className="text-5xl font-bold leading-none">{snapshotPerformance.total}</span>
-                <span className="text-sm text-slate-400 mb-1 font-medium">total requests</span>
+                <span className="text-sm text-white/60 mb-1 font-medium">total requests</span>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-8">
-                <div className="rounded-xl bg-[#1a1f36] border border-slate-700/50 p-4 flex flex-col gap-3 shadow-sm">
-                  <div className="flex items-center gap-2 text-sm font-medium text-slate-300">
-                    <div className="rounded-full bg-emerald-500/10 p-1.5">
-                      <CheckCircle2 className="h-4 w-4 text-emerald-400" />
+                <div className="rounded-md bg-hero-card border border-white/10 p-3.5 flex flex-col gap-3">
+                  <div className="flex items-center gap-2 text-sm font-medium text-white/80">
+                    <div className={`rounded-full p-1.5 ${BOOKED_TONE.onDarkChip}`}>
+                      <CheckCircle2 className={`h-4 w-4 ${BOOKED_TONE.onDark}`} />
                     </div>
                     Successfully Booked
                   </div>
                   <span className="text-2xl font-bold ml-[34px]">{snapshotPerformance.booked}</span>
                 </div>
 
-                <div className="rounded-xl bg-[#1a1f36] border border-slate-700/50 p-4 flex flex-col gap-3 shadow-sm">
-                  <div className="flex items-center gap-2 text-sm font-medium text-slate-300">
-                    <div className="rounded-full bg-blue-500/10 p-1.5">
-                      <Clock className="h-4 w-4 text-blue-400" />
+                <div className="rounded-md bg-hero-card border border-white/10 p-3.5 flex flex-col gap-3">
+                  <div className="flex items-center gap-2 text-sm font-medium text-white/80">
+                    <div className={`rounded-full p-1.5 ${REQUESTED_TONE.onDarkChip}`}>
+                      <Clock className={`h-4 w-4 ${REQUESTED_TONE.onDark}`} />
                     </div>
                     Pending
                   </div>
                   <span className="text-2xl font-bold ml-[34px]">{snapshotPerformance.pending}</span>
                 </div>
 
-                <div className="rounded-xl bg-[#1a1f36] border border-slate-700/50 p-4 flex flex-col gap-3 shadow-sm">
-                  <div className="flex items-center gap-2 text-sm font-medium text-slate-300">
-                    <div className="rounded-full bg-rose-500/10 p-1.5">
-                      <XCircle className="h-4 w-4 text-rose-400" />
+                <div className="rounded-md bg-hero-card border border-white/10 p-3.5 flex flex-col gap-3">
+                  <div className="flex items-center gap-2 text-sm font-medium text-white/80">
+                    <div className={`rounded-full p-1.5 ${FAILED_TONE.onDarkChip}`}>
+                      <XCircle className={`h-4 w-4 ${FAILED_TONE.onDark}`} />
                     </div>
                     Failed
                   </div>
                   <span className="text-2xl font-bold ml-[34px]">{snapshotPerformance.failed}</span>
                 </div>
 
-                <div className="rounded-xl bg-[#1a1f36] border border-slate-700/50 p-4 flex flex-col gap-3 shadow-sm">
-                  <div className="flex items-center gap-2 text-sm font-medium text-slate-300">
-                    <div className="rounded-full bg-orange-500/10 p-1.5">
-                      <XCircle className="h-4 w-4 text-orange-400" />
+                <div className="rounded-md bg-hero-card border border-white/10 p-3.5 flex flex-col gap-3">
+                  <div className="flex items-center gap-2 text-sm font-medium text-white/80">
+                    <div className={`rounded-full p-1.5 ${CANCELLED_TONE.onDarkChip}`}>
+                      <XCircle className={`h-4 w-4 ${CANCELLED_TONE.onDark}`} />
                     </div>
                     Cancelled
                   </div>
@@ -385,10 +392,10 @@ export function Dashboard({ allBookings, pendingBookings }: DashboardProps) {
 
             <div>
               <div className="flex items-center justify-between text-sm mb-3 px-1">
-                <span className="text-slate-300 font-medium">Success Rate</span>
-                <span className="text-emerald-400 font-bold">{snapshotPerformance.successRate}%</span>
+                <span className="text-white/80 font-medium">Success Rate</span>
+                <span className={`font-bold ${BOOKED_TONE.onDark}`}>{snapshotPerformance.successRate}%</span>
               </div>
-              <div className="h-2.5 w-full bg-[#1a1f36] rounded-full overflow-hidden shadow-inner">
+              <div className="h-2.5 w-full bg-hero-card rounded-full overflow-hidden shadow-inner">
                 <div 
                   className="h-full bg-emerald-400 rounded-full transition-all duration-1000 ease-out" 
                   style={{ width: `${snapshotPerformance.successRate}%` }}
@@ -408,12 +415,12 @@ export function Dashboard({ allBookings, pendingBookings }: DashboardProps) {
           <Card className="h-full flex flex-col">
             <CardHeader className="flex flex-row items-center justify-between pb-3">
               <CardTitle className="text-lg">Recent Bookings</CardTitle>
-              <Link href="/">
-                <Button variant="ghost" size="sm" className="rounded-full">
+              <Button asChild variant="ghost" size="sm" className="rounded-md">
+                <Link href="/">
                   View All
                   <ArrowRight className="ml-2 h-4 w-4" />
-                </Button>
-              </Link>
+                </Link>
+              </Button>
             </CardHeader>
             <CardContent className="flex-1 flex flex-col justify-center">
               {recentBookings.length === 0 ? (
@@ -445,15 +452,7 @@ export function Dashboard({ allBookings, pendingBookings }: DashboardProps) {
                           </p>
                         </div>
                       </div>
-                      <div className={`px-2.5 py-1 rounded-full text-xs font-medium shrink-0 ${
-                        booking.status === "Booked" ? "bg-green-500/10 text-green-600" :
-                        booking.status === "Booked (WL)" ? "bg-teal-500/10 text-teal-600" :
-                        booking.status === "CNF & Cancelled" || booking.status === "User Cancelled" ? "bg-red-500/10 text-red-600" :
-                        booking.status === "Requested" ? "bg-blue-500/10 text-blue-600" :
-                        "bg-amber-500/10 text-amber-600"
-                      }`}>
-                        {getBookingStatusLabel(booking.status)}
-                      </div>
+                      <StatusBadge status={booking.status} size="sm" />
                     </motion.div>
                   ))}
                 </div>
@@ -491,13 +490,13 @@ export function Dashboard({ allBookings, pendingBookings }: DashboardProps) {
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
             {breakdownMonths.map((month) => (
-              <div key={month.label} className="rounded-xl border bg-card p-4 shadow-sm hover:shadow-md transition-shadow">
+              <div key={month.label} className="rounded-lg border bg-card p-4 shadow-elevation-1 hover:shadow-elevation-2 transition-shadow">
                 <div className="flex items-center justify-between mb-5">
                   <div className="flex items-center gap-2 font-bold text-base">
-                    <Calendar className="h-4 w-4 text-indigo-400" />
+                    <Calendar className="h-4 w-4 text-primary" />
                     {month.label}
                   </div>
-                  <div className="flex items-center gap-1.5 rounded-full bg-slate-100 dark:bg-slate-800/80 px-2.5 py-1 text-xs font-semibold">
+                  <div className="flex items-center gap-1.5 rounded-sm bg-muted px-2.5 py-1 text-xs font-semibold">
                     <TrendingUp className="h-3.5 w-3.5 text-emerald-500 dark:text-emerald-400" />
                     <span className="text-foreground">{month.successRate}%</span>
                   </div>
@@ -510,15 +509,15 @@ export function Dashboard({ allBookings, pendingBookings }: DashboardProps) {
                   </div>
                   <div className="flex items-center justify-between">
                     <span className="text-muted-foreground font-medium">Booked</span>
-                    <span className="font-bold text-emerald-500">{month.booked}</span>
+                    <span className={`font-bold ${BOOKED_TONE.text}`}>{month.booked}</span>
                   </div>
                   <div className="flex items-center justify-between">
                     <span className="text-muted-foreground font-medium">Failed</span>
-                    <span className="font-bold text-rose-500">{month.failed}</span>
+                    <span className={`font-bold ${FAILED_TONE.text}`}>{month.failed}</span>
                   </div>
                   <div className="flex items-center justify-between">
                     <span className="text-muted-foreground font-medium">Cancelled</span>
-                    <span className="font-bold text-orange-500">{month.cancelled}</span>
+                    <span className={`font-bold ${CANCELLED_TONE.text}`}>{month.cancelled}</span>
                   </div>
                 </div>
               </div>

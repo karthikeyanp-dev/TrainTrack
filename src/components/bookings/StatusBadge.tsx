@@ -1,79 +1,14 @@
 "use client";
 
-import type { BookingStatus } from "@/types/booking";
 import { cn } from "@/lib/utils";
-import { motion } from "framer-motion";
-import { 
-  Clock, 
-  CheckCircle2, 
-  AlertTriangle, 
-  XCircle, 
-  UserX,
-  Hourglass,
-  Info
-} from "lucide-react";
+import { getStatusAppearance } from "./bookingAppearance";
+import type { BookingStatus } from "@/types/booking";
 
 interface StatusBadgeProps {
   status: BookingStatus;
   size?: "sm" | "md" | "lg";
   pulse?: boolean;
 }
-
-const statusConfig: Record<BookingStatus, {
-  icon: React.ElementType;
-  label: string;
-  className: string;
-  pulse: boolean;
-}> = {
-  "Requested": {
-    icon: Clock,
-    label: "Requested",
-    className: "bg-blue-600 text-white border-blue-700",
-    pulse: true,
-  },
-  "Booked": {
-    icon: CheckCircle2,
-    label: "Booked (CNF)",
-    className: "bg-emerald-600 text-white border-emerald-700",
-    pulse: false,
-  },
-  "Booked (WL)": {
-    icon: Hourglass,
-    label: "Booked (WL)",
-    className: "bg-teal-600 text-white border-teal-700",
-    pulse: false,
-  },
-  "Missed": {
-    icon: AlertTriangle,
-    label: "Missed",
-    className: "bg-amber-500 text-black border-amber-600",
-    pulse: false,
-  },
-  "Booking Failed (Unpaid)": {
-    icon: XCircle,
-    label: "Failed",
-    className: "bg-rose-600 text-white border-rose-700",
-    pulse: false,
-  },
-  "Booking Failed (Paid)": {
-    icon: XCircle,
-    label: "Failed (Paid)",
-    className: "bg-rose-600 text-white border-rose-700",
-    pulse: false,
-  },
-  "User Cancelled": {
-    icon: UserX,
-    label: "Cancelled",
-    className: "bg-orange-500 text-white border-orange-600",
-    pulse: false,
-  },
-  "CNF & Cancelled": {
-    icon: UserX,
-    label: "CNF & Cancelled",
-    className: "bg-purple-600 text-white border-purple-700",
-    pulse: false,
-  },
-};
 
 const sizeClasses = {
   sm: "px-2 py-0.5 text-xs gap-1",
@@ -88,24 +23,16 @@ const iconSizes = {
 };
 
 export function StatusBadge({ status, size = "md", pulse: forcePulse }: StatusBadgeProps) {
-  const config = statusConfig[status] || {
-    icon: Info,
-    label: status,
-    className: "bg-slate-500 text-white border-slate-600",
-    pulse: false,
-  };
-
+  const config = getStatusAppearance(status);
   const Icon = config.icon;
   const shouldPulse = forcePulse ?? config.pulse;
 
   return (
-    <motion.span
-      initial={{ opacity: 0, scale: 0.9 }}
-      animate={{ opacity: 1, scale: 1 }}
+    <span
       className={cn(
-        "!inline-flex !flex-row items-center whitespace-nowrap flex-nowrap shrink-0 rounded-[2px] border font-medium shadow-sm",
+        "inline-flex flex-row flex-nowrap items-center whitespace-nowrap rounded-sm border font-medium shadow-elevation-1 shrink-0",
         sizeClasses[size],
-        config.className,
+        config.className
       )}
     >
       <span className="relative flex shrink-0">
@@ -116,7 +43,7 @@ export function StatusBadge({ status, size = "md", pulse: forcePulse }: StatusBa
           </span>
         )}
       </span>
-      <span className="capitalize whitespace-nowrap">{config.label}</span>
-    </motion.span>
+      <span className="whitespace-nowrap">{config.label}</span>
+    </span>
   );
 }

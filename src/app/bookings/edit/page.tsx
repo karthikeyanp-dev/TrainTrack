@@ -2,7 +2,7 @@
 
 import { BookingForm } from "@/components/bookings/BookingForm";
 import { AppShell } from "@/components/layout/AppShell";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader } from "@/components/ui/card";
 import { getBookingById } from "@/lib/firestoreClient";
 import { getCancelledPids } from "@/lib/cancellations";
 import type { BookingFormData, Passenger } from "@/types/booking";
@@ -72,22 +72,22 @@ function EditBookingContent() {
           <AlertDescription>{error}</AlertDescription>
         </Alert>
       )}
-      <Card className="max-w-2xl mx-auto shadow-lg">
+      <Card className="mx-auto max-w-2xl">
         <CardHeader>
-          <CardTitle className="text-2xl">Edit Booking Request</CardTitle>
+          <h1 className="text-heading-2 text-foreground">Edit Booking Request</h1>
           <CardDescription>
             Update the booking details below and save your changes.
           </CardDescription>
         </CardHeader>
         <CardContent>
           {isLoading ? (
-            <div className="flex justify-center items-center p-12">
+            <div className="flex min-h-[240px] items-center justify-center">
               <Loader2 className="h-8 w-8 animate-spin text-primary" />
             </div>
           ) : error ? (
-            <div className="flex flex-col items-center justify-center p-12 text-center">
-              <AlertCircle className="h-12 w-12 text-destructive mb-4" />
-              <p className="text-muted-foreground">Unable to load booking for editing.</p>
+            <div className="flex min-h-[240px] flex-col items-center justify-center text-center">
+              <AlertCircle className="mb-4 h-12 w-12 text-destructive" />
+              <p className="text-body-sm text-muted-foreground">Unable to load booking for editing.</p>
             </div>
           ) : (
             <BookingForm
@@ -106,15 +106,15 @@ export default function EditBookingPage() {
   return (
     <AppShell>
       <Suspense fallback={
-        <Card className="max-w-2xl mx-auto shadow-lg">
+        <Card className="mx-auto max-w-2xl">
           <CardHeader>
-            <CardTitle className="text-2xl">Edit Booking Request</CardTitle>
+            <h1 className="text-heading-2 text-foreground">Edit Booking Request</h1>
             <CardDescription>
               Update the booking details below and save your changes.
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <div className="flex justify-center items-center p-12">
+            <div className="flex min-h-[240px] items-center justify-center">
               <Loader2 className="h-8 w-8 animate-spin text-primary" />
             </div>
           </CardContent>

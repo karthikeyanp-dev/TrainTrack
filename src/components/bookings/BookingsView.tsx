@@ -2,15 +2,16 @@
 
 import { useState, useEffect, useMemo } from 'react';
 import { useInView } from 'react-intersection-observer';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion } from 'framer-motion';
 import type { Booking, BookingStatus, TrainClass } from '@/types/booking';
 import { ALL_BOOKING_STATUSES, getBookingStatusLabel, isBookedStatus } from '@/types/booking';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { AlertCircle, Search, Loader2, CalendarDays, CheckCircle2, Clock, Receipt, Layers, X, Filter } from "lucide-react";
+import { EmptyState } from "@/components/ui/empty-state";
+import { AlertCircle, Search, Loader2, CalendarDays, CheckCircle2, Clock, Receipt, Layers, X } from "lucide-react";
 import { DateGroupHeading } from "@/components/bookings/DateGroupHeading";
 import { BookingList } from "@/components/bookings/BookingList";
 import { BookingGroupCard } from "@/components/bookings/BookingGroupCard";
+import { getCategoryHeadingClass, getStatusAppearance } from "@/components/bookings/bookingAppearance";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 
 import { Button } from "@/components/ui/button";
@@ -26,7 +27,7 @@ import { createBookingGroup } from "@/lib/firestoreClient";
 import { useToast } from "@/hooks/use-toast";
 import { useRouter } from "next/navigation";
 import { cn } from "@/lib/utils";
-import { staggerContainer, staggerItem, fadeInUp } from "@/lib/animations";
+import { staggerContainer, staggerItem } from "@/lib/animations";
 
 const getLocalDateKey = (date: Date = new Date()): string => {
   const year = date.getFullYear();
@@ -51,16 +52,16 @@ const isRefundPending = (booking: Booking): boolean =>
 // Completed-tab status filter
 export type CompletedStatusFilter = 'all' | BookingStatus;
 
-// Active chip colors mirror the StatusBadge palette so chips and card badges read as one system
-const STATUS_CHIP_ACTIVE: Record<string, { chip: string; count: string }> = {
-  "Booked": { chip: "bg-emerald-600 text-white ring-emerald-600/25", count: "bg-white/20" },
-  "Booked (WL)": { chip: "bg-teal-600 text-white ring-teal-600/25", count: "bg-white/20" },
-  "Missed": { chip: "bg-amber-500 text-black ring-amber-500/25", count: "bg-black/10" },
-  "Booking Failed (Paid)": { chip: "bg-rose-600 text-white ring-rose-600/25", count: "bg-white/20" },
-  "Booking Failed (Unpaid)": { chip: "bg-rose-600 text-white ring-rose-600/25", count: "bg-white/20" },
-  "User Cancelled": { chip: "bg-orange-500 text-white ring-orange-500/25", count: "bg-white/20" },
-  "CNF & Cancelled": { chip: "bg-purple-600 text-white ring-purple-600/25", count: "bg-white/20" },
-};
+// Active chip colors come from the canonical status appearance so chips and card badges read as one system
+const STATUS_CHIP_ACTIVE: Record<string, { chip: string; count: string }> = Object.fromEntries(
+  ALL_BOOKING_STATUSES.map((status) => {
+    const appearance = getStatusAppearance(status);
+    return [
+      status,
+      { chip: `${appearance.className} ${appearance.ring}`, count: appearance.count },
+    ];
+  })
+);
 
 // Search filter types
 export type BookingSearchFilter = 'all' | 'customer' | 'passenger' | 'others';
@@ -434,21 +435,21 @@ export function BookingsView({ allBookings: rawAllBookings, pendingBookings: raw
       <>
         {(generalGroups.length > 0 || generalBookings.length > 0) && (
           <div className="mt-4">
-            <h4 className="text-lg font-medium mb-2 text-amber-700 dark:text-amber-600">General Bookings</h4>
+            <h4 className={cn("mb-2 text-base font-semibold", getCategoryHeadingClass("general"))}>General Bookings</h4>
             {renderGroupCards(generalGroups)}
             {generalBookings.length > 0 && <BookingList bookings={generalBookings} {...listProps} />}
           </div>
         )}
         {(tatkalAcGroups.length > 0 || tatkalAcBookings.length > 0) && (
           <div className="mt-4">
-            <h4 className="text-lg font-medium mb-2 text-primary">Tatkal - AC Bookings</h4>
+            <h4 className={cn("mb-2 text-base font-semibold", getCategoryHeadingClass("tatkal-ac"))}>Tatkal - AC Bookings</h4>
             {renderGroupCards(tatkalAcGroups)}
             {tatkalAcBookings.length > 0 && <BookingList bookings={tatkalAcBookings} {...listProps} />}
           </div>
         )}
         {(tatkalSlGroups.length > 0 || tatkalSlBookings.length > 0) && (
           <div className="mt-4">
-            <h4 className="text-lg font-medium mb-2 text-accent">Tatkal - SL Bookings</h4>
+            <h4 className={cn("mb-2 text-base font-semibold", getCategoryHeadingClass("tatkal-sl"))}>Tatkal - SL Bookings</h4>
             {renderGroupCards(tatkalSlGroups)}
             {tatkalSlBookings.length > 0 && <BookingList bookings={tatkalSlBookings} {...listProps} />}
           </div>
@@ -506,14 +507,14 @@ export function BookingsView({ allBookings: rawAllBookings, pendingBookings: raw
       animate="animate"
       variants={staggerContainer}
     >
-      <div className="relative flex items-center w-full rounded-lg border border-input bg-background shadow-xs mb-4">
+      <div className="relative flex items-center w-full rounded-md border border-input bg-background shadow-elevation-1 mb-4">
         <div className="shrink-0">
           <Select
             value={searchFilter}
             onValueChange={(val) => setSearchFilter(val as BookingSearchFilter)}
           >
             <SelectTrigger
-              className="h-10 w-[125px] sm:w-[195px] border-0 border-r border-input rounded-none rounded-l-lg bg-muted/40 hover:bg-muted/70 text-xs sm:text-sm font-medium focus:ring-0 focus:ring-offset-0 focus:outline-none focus-visible:ring-0 focus-visible:outline-none shadow-none px-2.5 sm:px-3 transition-colors"
+              className="h-control w-[125px] sm:w-[195px] border-0 border-r border-input rounded-none rounded-l-md bg-muted/40 hover:bg-muted/70 text-xs sm:text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring shadow-none px-2.5 sm:px-3 transition-colors"
               aria-label="Search filter"
             >
               <SelectValue placeholder="All" />
@@ -534,12 +535,12 @@ export function BookingsView({ allBookings: rawAllBookings, pendingBookings: raw
             placeholder={getSearchPlaceholder(searchFilter)}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="h-10 border-0 bg-transparent rounded-none rounded-r-lg pl-9 pr-9 shadow-none focus:outline-none focus:ring-0 focus-visible:ring-0 focus-visible:ring-offset-0 focus-visible:outline-none placeholder:text-muted-foreground"
+            className="h-control border-0 bg-transparent rounded-none rounded-r-md pl-9 pr-9 shadow-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring placeholder:text-muted-foreground"
           />
           {searchQuery && (
             <button
               onClick={() => setSearchQuery('')}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground p-1 transition-colors"
+              className="absolute right-3 top-1/2 -translate-y-1/2 rounded-sm text-muted-foreground hover:text-foreground p-1 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               aria-label="Clear search"
             >
               <X className="h-4 w-4" />
@@ -550,26 +551,26 @@ export function BookingsView({ allBookings: rawAllBookings, pendingBookings: raw
 
       <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
         <TabsList className={cn(
-          "inline-flex h-10 items-center justify-center rounded-md bg-muted p-1 text-muted-foreground w-full",
+          "inline-flex !h-auto md:!h-10 flex-wrap items-center justify-center gap-y-1 rounded-md bg-muted p-1 text-muted-foreground w-full",
           hasRefunds ? "md:w-[560px]" : "md:w-[420px]"
         )}>
           <TabsTrigger
             value="pending"
-            className="inline-flex items-center justify-center gap-1 sm:gap-2 rounded-sm px-1 sm:px-3 py-1.5 text-sm font-medium data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-sm flex-1"
+            className="inline-flex items-center justify-center gap-1 sm:gap-2 rounded-sm px-1 sm:px-3 py-1.5 text-sm font-medium data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-elevation-1 flex-1 basis-1/2 sm:basis-auto"
           >
             <Clock className="h-4 w-4 shrink-0" />
             Pending
           </TabsTrigger>
           <TabsTrigger
             value="completed"
-            className="inline-flex items-center justify-center gap-1 sm:gap-2 rounded-sm px-1 sm:px-3 py-1.5 text-sm font-medium data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-sm flex-1"
+            className="inline-flex items-center justify-center gap-1 sm:gap-2 rounded-sm px-1 sm:px-3 py-1.5 text-sm font-medium data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-elevation-1 flex-1 basis-1/2 sm:basis-auto"
           >
             <CheckCircle2 className="h-4 w-4 shrink-0" />
             Completed
           </TabsTrigger>
           <TabsTrigger
             value="upcoming"
-            className="inline-flex items-center justify-center gap-1 sm:gap-2 rounded-sm px-1 sm:px-3 py-1.5 text-sm font-medium data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-sm flex-1"
+            className="inline-flex items-center justify-center gap-1 sm:gap-2 rounded-sm px-1 sm:px-3 py-1.5 text-sm font-medium data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-elevation-1 flex-1 basis-1/2 sm:basis-auto"
           >
             <CalendarDays className="h-4 w-4 shrink-0" />
             Upcoming
@@ -577,7 +578,7 @@ export function BookingsView({ allBookings: rawAllBookings, pendingBookings: raw
           {hasRefunds && (
             <TabsTrigger
               value="refunds"
-              className="inline-flex items-center justify-center gap-1 sm:gap-2 rounded-sm px-1 sm:px-3 py-1.5 text-sm font-medium data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-sm flex-1"
+              className="inline-flex items-center justify-center gap-1 sm:gap-2 rounded-sm px-1 sm:px-3 py-1.5 text-sm font-medium data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-elevation-1 flex-1 basis-1/2 sm:basis-auto"
             >
               <Receipt className="h-4 w-4 shrink-0" />
               Refunds
@@ -604,13 +605,11 @@ export function BookingsView({ allBookings: rawAllBookings, pendingBookings: raw
           </motion.div>
           {pendingDates.length === 0 ? (
             <motion.div variants={staggerItem}>
-              <Alert className="mt-4 border-dashed">
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-muted">
-                  {searchQuery ? <Search className="h-5 w-5" /> : <AlertCircle className="h-5 w-5" />}
-                </div>
-                <AlertTitle className="mt-2">{searchQuery ? "Search Results" : "No Pending Bookings"}</AlertTitle>
-                <AlertDescription>{noPendingMessage}</AlertDescription>
-              </Alert>
+              <EmptyState
+                icon={searchQuery ? Search : AlertCircle}
+                title={searchQuery ? "Search Results" : "No Pending Bookings"}
+                description={noPendingMessage}
+              />
             </motion.div>
           ) : (
             <Accordion type="multiple" className="w-full space-y-4" defaultValue={pendingDates.length > 0 ? [pendingDates[0]] : []}>
@@ -621,7 +620,7 @@ export function BookingsView({ allBookings: rawAllBookings, pendingBookings: raw
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: index * 0.05 }}
                 >
-                  <AccordionItem value={date} className="border rounded-2xl px-4 bg-card shadow-elevation-1">
+                  <AccordionItem value={date} className="border rounded-lg px-4 bg-card shadow-elevation-1">
                     <AccordionTrigger className="py-4 hover:no-underline">
                       <DateGroupHeading dateString={date} />
                     </AccordionTrigger>
@@ -711,15 +710,13 @@ export function BookingsView({ allBookings: rawAllBookings, pendingBookings: raw
             </div>
           </motion.div>
           {completedDates.length === 0 ? (
-            <Alert className="mt-4">
-              {searchQuery ? <Search className="h-4 w-4" /> : <AlertCircle className="h-4 w-4" />}
-              <AlertTitle>{searchQuery ? "Search Results" : statusFilter !== 'all' ? `No ${getBookingStatusLabel(statusFilter)} Bookings` : "No Completed Bookings"}</AlertTitle>
-              <AlertDescription>
-                {searchQuery ? noCompletedMessage : statusFilter !== 'all'
-                  ? `No completed bookings with status "${getBookingStatusLabel(statusFilter)}" found.`
-                  : noCompletedMessage}
-              </AlertDescription>
-            </Alert>
+            <EmptyState
+              icon={searchQuery ? Search : AlertCircle}
+              title={searchQuery ? "Search Results" : statusFilter !== 'all' ? `No ${getBookingStatusLabel(statusFilter)} Bookings` : "No Completed Bookings"}
+              description={searchQuery ? noCompletedMessage : statusFilter !== 'all'
+                ? `No completed bookings with status "${getBookingStatusLabel(statusFilter)}" found.`
+                : noCompletedMessage}
+            />
           ) : (
             <Accordion key={statusFilter} type="multiple" className="w-full space-y-4" defaultValue={completedDates.length > 0 ? [completedDates[0]] : []}>
               {completedDates.map((date, index) => (
@@ -729,7 +726,7 @@ export function BookingsView({ allBookings: rawAllBookings, pendingBookings: raw
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: index * 0.05 }}
                 >
-                  <AccordionItem value={date} className="border rounded-2xl px-4 bg-card shadow-elevation-1">
+                  <AccordionItem value={date} className="border rounded-lg px-4 bg-card shadow-elevation-1">
                     <AccordionTrigger className="py-4 hover:no-underline">
                       <DateGroupHeading dateString={date} />
                     </AccordionTrigger>
@@ -747,8 +744,8 @@ export function BookingsView({ allBookings: rawAllBookings, pendingBookings: raw
           <motion.div variants={staggerItem}>
             <div className="mb-6 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
               <div className="flex items-center gap-3 min-w-0">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-indigo-500/10">
-                  <CalendarDays className="h-5 w-5 text-indigo-600" />
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10">
+                  <CalendarDays className="h-5 w-5 text-primary" />
                 </div>
                 <div className="min-w-0">
                   <h2 className="text-heading-3 font-semibold">Upcoming Journeys</h2>
@@ -761,13 +758,11 @@ export function BookingsView({ allBookings: rawAllBookings, pendingBookings: raw
           </motion.div>
           {upcomingDates.length === 0 ? (
             <motion.div variants={staggerItem}>
-              <Alert className="mt-4 border-dashed">
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-muted">
-                  {searchQuery ? <Search className="h-5 w-5" /> : <CalendarDays className="h-5 w-5" />}
-                </div>
-                <AlertTitle className="mt-2">{searchQuery ? "Search Results" : "No Upcoming Journeys"}</AlertTitle>
-                <AlertDescription>{noUpcomingMessage}</AlertDescription>
-              </Alert>
+              <EmptyState
+                icon={searchQuery ? Search : CalendarDays}
+                title={searchQuery ? "Search Results" : "No Upcoming Journeys"}
+                description={noUpcomingMessage}
+              />
             </motion.div>
           ) : (
             <Accordion type="multiple" className="w-full space-y-4" defaultValue={upcomingDates.length > 0 ? [upcomingDates[0]] : []}>
@@ -778,7 +773,7 @@ export function BookingsView({ allBookings: rawAllBookings, pendingBookings: raw
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: index * 0.05 }}
                 >
-                  <AccordionItem value={date} className="border rounded-2xl px-4 bg-card shadow-elevation-1">
+                  <AccordionItem value={date} className="border rounded-lg px-4 bg-card shadow-elevation-1">
                     <AccordionTrigger className="py-4 hover:no-underline">
                       <DateGroupHeading dateString={date} isJourneyDate />
                     </AccordionTrigger>
