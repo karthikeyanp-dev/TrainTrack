@@ -67,13 +67,15 @@ function BookingRow({ item }: { item: HandlerBookingBreakdownItem }) {
 
   return (
     <div
-      className={cn(
+      // `text-caption` is a custom font-size token that tailwind-merge mistakes for a text
+      // colour, so it must stay outside cn() or `text-muted-foreground` (settled rows) drops it.
+      className={`text-caption ${cn(
         ROW_GRID,
-        "rounded-lg border px-2.5 py-2 text-caption transition-colors",
+        "rounded-lg border px-2.5 py-2 transition-colors",
         item.settled
           ? "border-border bg-secondary/40 text-muted-foreground"
           : "border-border bg-card hover:bg-accent"
-      )}
+      )}`}
     >
       <span className="flex flex-col items-start gap-0.5">
         <span className="tabular-nums text-muted-foreground">{formatDate(item.bookingDate)}</span>
