@@ -7,13 +7,13 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useToast } from "@/hooks/use-toast";
-import { Loader2, Trash2, Plus, X, CreditCard, UserCircle, Wallet, Calendar, TrendingUp, Users, Briefcase, Search, ChevronDown, ShieldCheck, ShieldAlert, ArrowUpDown, RotateCcw, History } from "lucide-react";
+import { Loader2, Trash2, Plus, X, CreditCard, UserCircle, Wallet, Calendar, TrendingUp, Users, Briefcase, Search, ChevronDown, ShieldCheck, ShieldAlert, ArrowUpDown, History } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { cn } from "@/lib/utils";
 import type { IrctcAccount } from "@/types/account";
 import { getAccounts, addAccount, deleteAccount, updateAccount, getAccountStats, compareAccountsByOldestLastBooked, type AccountStats } from "@/lib/accountsClient";
 import type { Handler, HandlerPaymentRecord, HandlerPaymentType } from "@/types/handler";
-import { getHandlers, addHandler, updateHandler, deleteHandler, getHandlerStatsForHandlers, recordHandlerPayment, deleteHandlerPayment, getHandlerPaidOutOfPocket, getHandlerOutstanding, setHandlerPendingAmount, resetAllHandlersBalance, renameHandlerAndMigrateRecords, type HandlerStats } from "@/lib/handlersClient";
+import { getHandlers, addHandler, updateHandler, deleteHandler, getHandlerStatsForHandlers, recordHandlerPayment, deleteHandlerPayment, getHandlerPaidOutOfPocket, getHandlerOutstanding, setHandlerPendingAmount, renameHandlerAndMigrateRecords, type HandlerStats } from "@/lib/handlersClient";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -1004,8 +1004,6 @@ function HandlersManager({ searchQuery }: { searchQuery: string }) {
   const [showAddForm, setShowAddForm] = useState(false);
   const [handlerToDelete, setHandlerToDelete] = useState<string | null>(null);
   const [handlerToEdit, setHandlerToEdit] = useState<Handler | null>(null);
-  const [showResetAllDialog, setShowResetAllDialog] = useState(false);
-  const [isResettingAll, setIsResettingAll] = useState(false);
 
   // Add Payment Modal states
   const [handlerForPayment, setHandlerForPayment] = useState<Handler | null>(null);
@@ -1256,28 +1254,6 @@ function HandlersManager({ searchQuery }: { searchQuery: string }) {
     setIsSubmitting(false);
   };
 
-  const handleResetAllConfirm = async () => {
-    setIsResettingAll(true);
-    const result = await resetAllHandlersBalance();
-
-    if (result.success) {
-      toast({
-        title: "All Balances Reset",
-        description: "All handler balances have been reset to ₹0.00. Tracking starts from now.",
-      });
-      await loadHandlers();
-    } else {
-      toast({
-        title: "Reset Failed",
-        description: result.error || "Failed to reset handlers.",
-        variant: "destructive",
-      });
-    }
-
-    setIsResettingAll(false);
-    setShowResetAllDialog(false);
-  };
-
   const findHandlerStats = (handler: Handler) =>
     handlerStats.find(s => s.handlerId === handler.id || s.name === handler.name);
 
@@ -1392,16 +1368,6 @@ function HandlersManager({ searchQuery }: { searchQuery: string }) {
           Total Handlers: <span className="font-medium tabular-nums text-foreground">{handlers.length}</span>
         </div>
         <div className="flex items-center gap-2 flex-wrap">
-          {handlers.length > 0 && (
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => setShowResetAllDialog(true)}
-              className="text-muted-foreground hover:text-foreground"
-            >
-              <RotateCcw className="mr-1.5 h-3.5 w-3.5" /> Reset All to ₹0
-            </Button>
-          )}
           {!showAddForm && (
             <Button onClick={() => setShowAddForm(true)}>
               <Plus className="mr-2 h-4 w-4" /> Add Handler
@@ -1505,30 +1471,6 @@ function HandlersManager({ searchQuery }: { searchQuery: string }) {
               className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
             >
               Delete
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
-
-      <AlertDialog open={showResetAllDialog} onOpenChange={(open) => !open && setShowResetAllDialog(false)}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Reset All Handlers&apos; Balances to ₹0?</AlertDialogTitle>
-            <AlertDialogDescription>
-              This will set every handler&apos;s opening pending amount to ₹0, reset settled amount to ₹0, and restart payment tracking from now. Past booking records and activity counts will not be affected.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel onClick={() => setShowResetAllDialog(false)}>
-              Cancel
-            </AlertDialogCancel>
-            <AlertDialogAction
-              onClick={handleResetAllConfirm}
-              disabled={isResettingAll}
-              className="bg-primary text-primary-foreground hover:bg-primary/90"
-            >
-              {isResettingAll && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-              Reset All
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
